@@ -1,6 +1,6 @@
 {
-  "name": "GTH Electrical Department Complaints",
-  "short_name": "GTH Electrical",
+  "name": "ComplaintPortalGTH",
+  "short_name": "ComplaintPortalGTH",
   "description": "Gujranwala Teaching Hospital - Electrical Department complaint portal",
   "start_url": "./",
   "scope": "./",

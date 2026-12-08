@@ -660,7 +660,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
             <button type="button" class="gth-btn gth-btn-sm" data-i18n="aPushSave" onclick="gthSavePush()">Save</button>
             <button type="button" class="gth-btn gth-btn-sm gth-teal" data-i18n="aPushTest" onclick="gthTestPush()">Send test to my phone</button>
             <button type="button" class="gth-btn gth-btn-sm gth-amber" data-i18n="aPushEnable" onclick="gthNotifAsk()">Enable notifications on this device</button>
+            <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aPushStatusBtn" onclick="gthLoadPushStatus()">Check phone status</button>
             <div id="gthPushMsg" style="font-size: 12px; font-weight: 600; margin-top: 8px; word-break: break-word;"></div>
+            <div id="gthPushStatus" style="font-size: 12.5px; margin-top: 10px;"></div>
           </div>
         </div>
       </div>
@@ -1000,6 +1002,11 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["aPushSave", "Save", "محفوظ کریں"],
       ["aPushTest", "Send test to my phone", "میرے فون پر ٹیسٹ بھیجیں"],
       ["aPushSaved", "Saved", "محفوظ ہو گیا"],
+      ["aPushStatusBtn", "Check phone status", "فون کی حالت دیکھیں"],
+      ["aPushKeysMissing", "OneSignal App ID / REST API Key is not saved yet.", "OneSignal کی App ID / REST API Key ابھی محفوظ نہیں۔"],
+      ["aPushPhoneOk", "phone registered", "فون رجسٹر ہے"],
+      ["aPushPhoneNo", "no phone yet (this person has not logged in on the app and allowed notifications)", "فون رجسٹر نہیں (اس نے ایپ میں لاگ اِن کر کے نوٹیفکیشن کی اجازت نہیں دی)"],
+      ["aPushLogTitle", "Last notifications sent", "آخری بھیجے گئے نوٹیفکیشن"],
       ["aPushEnable", "Enable notifications on this device", "اس ڈیوائس پر نوٹیفکیشن آن کریں"],
       ["certInvalid", "This certificate link is not valid, or the work is not completed yet.", "یہ سرٹیفکیٹ لنک درست نہیں ہے، یا کام ابھی مکمل نہیں ہوا۔"],
       ["trkCertTitle", "Work Completion Certificate", "ورک کمپلیشن سرٹیفکیٹ"],
@@ -3740,6 +3747,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         document.getElementById("gthPushAppId").value = res.oneSignalAppId || "";
         document.getElementById("gthPushKey").value = "";
         document.getElementById("gthPushKey").placeholder = res.oneSignalKeySet ? t("aPushKeySet") : "";
+        gthLoadPushStatus();
       }).catch(function() {});
     }
 
@@ -3756,6 +3764,34 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         msg.textContent = ok ? t("aPushSaved") : t("err") + ": " + ((res && (res.error || res.message)) || "");
         if (ok) { document.getElementById("gthPushKey").value = ""; document.getElementById("gthPushKey").placeholder = res.keySet ? t("aPushKeySet") : ""; }
       }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
+    }
+
+    function gthLoadPushStatus() {
+      const box = document.getElementById("gthPushStatus");
+      if (!box) return;
+      box.textContent = "...";
+      gthCall("adminPushStatus", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
+        if (!res || res.error) { box.textContent = (res && res.error) || t("err"); return; }
+        const E = gthEsc;
+        let h = res.keysSet ? "" : "<div class='gth-alert gth-warn' style='margin:0 0 8px;'>" + E(t("aPushKeysMissing")) + "</div>";
+        const byRole = {};
+        (res.staff || []).forEach(function(s) { (byRole[s.role] = byRole[s.role] || []).push(s); });
+        Object.keys(byRole).forEach(function(role) {
+          const list = byRole[role];
+          const ok = list.filter(function(s) { return s.phones > 0; }).length;
+          h += "<div style='margin-bottom:6px;'><b>" + E(roleLabel(role)) + "</b> (" + ok + "/" + list.length + ")<br>" +
+            list.map(function(s) { return (s.phones > 0 ? "<span style='color:#047857;'>&#10003; " : "<span style='color:#b91c1c;'>&#10007; ") + E(s.name) + "</span>"; }).join(" &nbsp; ") + "</div>";
+        });
+        h += "<div style='font-size:11.5px; color:#64748b; margin:6px 0 10px;'>&#10003; " + E(t("aPushPhoneOk")) + " &nbsp; &#10007; " + E(t("aPushPhoneNo")) + "</div>";
+        if ((res.log || []).length) {
+          h += "<div style='font-weight:700; margin-bottom:4px;'>" + E(t("aPushLogTitle")) + "</div>" +
+            res.log.map(function(l) {
+              const bad = String(l.result).indexOf("FAILED") === 0;
+              return "<div style='border-top:1px solid #e2e8f0; padding:4px 0; font-size:11.5px; word-break:break-word;'><b>" + E(l.title) + "</b> &middot; " + E(l.time) + " &middot; " + E(l.phones) + " phone(s)<br><span style='color:" + (bad ? "#b91c1c" : "#047857") + ";'>" + E(l.result) + "</span></div>";
+            }).join("");
+        }
+        box.innerHTML = h;
+      }).catch(function(err) { box.textContent = err.message || String(err); });
     }
 
     function gthTestPush() {

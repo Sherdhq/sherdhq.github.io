@@ -1014,6 +1014,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["trkCertBad", "Mobile number does not match this complaint.", "موبائل نمبر اس شکایت سے میل نہیں کھاتا۔"],
       ["trkCertNoMobile", "No valid mobile number is saved for this complaint. Please contact the admin for the certificate.", "اس شکایت کے ساتھ درست موبائل نمبر محفوظ نہیں۔ سرٹیفکیٹ کے لیے ایڈمن سے رابطہ کریں۔"],
       ["trkCertPending", "The certificate is not ready yet.", "سرٹیفکیٹ ابھی تیار نہیں ہے۔"],
+      ["myMatReady", "Material is available", "سامان دستیاب ہے"],
+      ["myMatReadyAsk", "Confirm that the required material has been provided? The technician will be notified.", "کیا مطلوبہ سامان فراہم کر دیا گیا ہے؟ ٹیکنیشن کو اطلاع بھیج دی جائے گی۔"],
+      ["myMatReadyOk", "The technician has been notified.", "ٹیکنیشن کو اطلاع بھیج دی گئی ہے۔"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -2580,10 +2583,22 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         "</div>" +
         gthPhotoHtml(it) +
         "<div style='margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;'>" +
+          (it.status === "Material Required" ? "<button type='button' class='gth-btn gth-btn-sm gth-amber' onclick='gthMyMatReady(" + idx + ")'>" + gthEsc(t("myMatReady")) + "</button>" : "") +
           (it.certificateNo ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenCert(" + idx + ", GTH_USER.items)'>" + gthEsc(t("viewCert")) + "</button>" : "") +
           gthWaBtn("gthShareObj(GTH_USER.items[" + idx + "])") +
         "</div>" +
       "</div>";
+    }
+
+    // End user: mangwaya gaya saman mil gaya -> technician ko notification jati hai
+    function gthMyMatReady(idx) {
+      const it = GTH_USER.items[idx];
+      if (!it || !confirm(t("myMatReadyAsk") + "\n\n" + (it.materials || ""))) return;
+      gthCall("userMaterialReady", { mobile: GTH_USER.mobile, password: GTH_USER.pw, trackingId: it.trackingId }).then(function(res) {
+        if (!res || res.error || res.success === false) { alert(t("err") + ": " + ((res && (res.error || res.message)) || "")); return; }
+        gthMyReload(true);
+        alert(t("myMatReadyOk"));
+      }).catch(function(err) { alert(err.message || String(err)); });
     }
 
     function gthMyRender() {

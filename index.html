@@ -667,6 +667,22 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         </div>
       </div>
     </div>
+    <div id="gthLinkOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100000; padding: 14px; overflow: auto;">
+      <div style="max-width: 520px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <b data-i18n="aLinkTitle">Link complaint to a registered account</b>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" onclick="gthLinkClose()">&times;</button>
+        </div>
+        <div id="gthLinkInfo" style="font-size: 12.5px; color: #475569; margin-bottom: 4px;"></div>
+        <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;" data-i18n="aLinkHint">The complainant name stays as registered. The complaint also appears on the chosen account's dashboard, and that account gets the notifications.</div>
+        <input type="text" id="gthLinkSearch" class="gth-input" style="margin-bottom: 8px;" data-i18n-ph="aUserSearch" placeholder="Search name or mobile..." oninput="gthLinkRender()" />
+        <div id="gthLinkList" style="max-height: 320px; overflow: auto;"></div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="gthLinkClearBtn" class="gth-btn gth-btn-sm gth-red" data-i18n="aLinkRemove" onclick="gthLinkSave('')">Remove link</button>
+          <span id="gthLinkMsg" style="font-size: 12px; font-weight: 600;"></span>
+        </div>
+      </div>
+    </div>
     <div id="gthToast" class="ad-toast"></div>
   </div>
 
@@ -1017,6 +1033,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["myMatReady", "Material is available", "سامان دستیاب ہے"],
       ["myMatReadyAsk", "Confirm that the required material has been provided? The technician will be notified.", "کیا مطلوبہ سامان فراہم کر دیا گیا ہے؟ ٹیکنیشن کو اطلاع بھیج دی جائے گی۔"],
       ["myMatReadyOk", "The technician has been notified.", "ٹیکنیشن کو اطلاع بھیج دی گئی ہے۔"],
+      ["aLinkBtn", "Link to account", "اکاؤنٹ سے جوڑیں"],
+      ["aLinkChange", "Change linked account", "جڑا ہوا اکاؤنٹ بدلیں"],
+      ["aLinkTitle", "Link complaint to a registered account", "شکایت کو رجسٹرڈ اکاؤنٹ سے جوڑیں"],
+      ["aLinkHint", "The complainant name stays as registered. The complaint also appears on the chosen account's dashboard, and that account gets the notifications.", "شکایت کنندہ کا نام جیسا درج ہوا ویسا ہی رہے گا۔ شکایت منتخب اکاؤنٹ کی ڈیش بورڈ پر بھی آئے گی اور اسی کو نوٹیفکیشن ملیں گے۔"],
+      ["aLinkRemove", "Remove link", "لنک ہٹائیں"],
+      ["aLinkedTo", "Linked account", "جڑا ہوا اکاؤنٹ"],
+      ["aLinkDone", "Linked", "جوڑ دیا گیا"],
+      ["aLinkRemoved", "Link removed", "لنک ہٹا دیا گیا"],
+      ["myRegBy", "Registered by", "درج کرنے والا"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -2578,6 +2603,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           "<div><b>" + gthEsc(t("lWork")) + ":</b> " + gthEsc(it.category) + " - " + gthEsc(it.issue) + " (" + gthEsc(prLabel(it.priority)) + ")</div>" +
           "<div><b>" + gthEsc(t("lReported")) + ":</b> " + gthEsc(it.reportedOn) + (it.completedOn ? " | <b>" + gthEsc(t("lCompleted")) + ":</b> " + gthEsc(it.completedOn) : "") + "</div>" +
           "<div><b>" + gthEsc(t("lAssigned")) + ":</b> " + gthEsc(it.assignedStaff || t("lNotAssigned")) + (it.assignedRole ? " (" + gthEsc(roleLabel(it.assignedRole)) + ")" : "") + "</div>" +
+          (it.registeredBy ? "<div><b>" + gthEsc(t("myRegBy")) + ":</b> " + gthEsc(it.registeredBy) + "</div>" : "") +
           (it.materials ? "<div><b>" + gthEsc(t("sMatReq")) + ":</b> " + gthEsc(it.materials) + "</div>" : "") +
           (it.remarks ? "<div><b>" + gthEsc(t("lRemarks")) + ":</b> " + gthEsc(it.remarks) + "</div>" : "") +
         "</div>" +
@@ -2729,6 +2755,51 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     // Users list se seedha us ek user ko pegham bhejne ke liye
+    // ----- shikayat ko registered account se jodna (admin) -----
+    let GTH_LINK_ROW = 0;
+    function gthUserName(mobile) {
+      const u = GTH_USERS_ALL.filter(function(x) { return x.mobile === mobile; })[0];
+      return u ? u.name : "";
+    }
+    function gthLinkOpen(r) {
+      const it = gthFindItem(r);
+      if (!it) return;
+      GTH_LINK_ROW = r;
+      document.getElementById("gthLinkInfo").textContent = it.trackingId + " | " + it.name + (it.mobile ? " (" + it.mobile + ")" : "") + " | " + it.department;
+      document.getElementById("gthLinkSearch").value = "";
+      document.getElementById("gthLinkMsg").textContent = "";
+      document.getElementById("gthLinkClearBtn").style.display = it.linkedMobile ? "inline-block" : "none";
+      document.getElementById("gthLinkOverlay").style.display = "block";
+      gthLinkRender();
+      gthFetchUsers(function() { gthLinkRender(); });
+    }
+    function gthLinkClose() { document.getElementById("gthLinkOverlay").style.display = "none"; }
+    function gthLinkRender() {
+      const it = gthFindItem(GTH_LINK_ROW);
+      const q = (document.getElementById("gthLinkSearch").value || "").trim().toLowerCase();
+      const list = GTH_USERS_ALL.filter(function(u) { return !q || (u.name + " " + u.mobile).toLowerCase().indexOf(q) > -1; });
+      const box = document.getElementById("gthLinkList");
+      if (!list.length) { box.innerHTML = "<div style='font-size:12px; color:#64748b;'>" + gthEsc(t("aMsgNoUsers")) + "</div>"; return; }
+      box.innerHTML = list.map(function(u) {
+        const cur = it && it.linkedMobile === u.mobile;
+        return "<button type='button' class='gth-btn gth-btn-sm " + (cur ? "gth-green" : "gth-grey") + "' style='display:block; width:100%; text-align:start; margin-bottom:6px;' onclick=\"gthLinkSave('" + gthEsc(u.mobile) + "')\">" +
+          (cur ? "&#10003; " : "") + gthEsc(u.name) + " <span style='opacity:0.8;'>(" + gthEsc(u.mobile) + ")</span></button>";
+      }).join("");
+    }
+    function gthLinkSave(mobile) {
+      const it = gthFindItem(GTH_LINK_ROW);
+      if (!it) return;
+      const msg = document.getElementById("gthLinkMsg");
+      msg.style.color = "#475569"; msg.textContent = "...";
+      gthCall("adminLinkComplaint", { pin: GTH_ADMIN_PIN_IN_MEMORY, trackingId: it.trackingId, linkMobile: mobile }).then(function(res) {
+        if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
+        it.linkedMobile = res.linkedMobile || "";
+        gthLinkClose();
+        gthToast(res.linkedMobile ? t("aLinkDone") + ": " + (res.linkedName || res.linkedMobile) : t("aLinkRemoved"));
+        try { gthRenderAdminList(); } catch (e) {}
+      }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
+    }
+
     function gthMsgToUser(mobile) {
       GTH_MSG_USERSEL = {};
       GTH_MSG_USERSEL[mobile] = 1;
@@ -3111,6 +3182,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         gthDeviceReg({ kind: "admin", pin: GTH_ADMIN_PIN_IN_MEMORY });
         gthLoadStaffList();
         gthTabLabel();
+        gthFetchUsers(function() { try { gthRenderAdminList(); } catch (e) {} });
       });
     }
 
@@ -3390,6 +3462,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           "<div><b>" + E(t("lWork")) + ":</b> " + E(it.category) + " - " + E(it.issue) + "</div>" +
           (gthExtractAddDetails(it) ? "<div><b>" + E(t("sDetails")) + ":</b> " + E(gthExtractAddDetails(it)) + "</div>" : "") +
           "<div><b>" + E(t("sComplainant")) + ":</b> " + E(it.name) + (it.mobile ? " (" + E(it.mobile) + ")" : "") + " | " + E(it.dateTime) + "</div>" +
+          (it.linkedMobile ? "<div style='color:#0c4a6e;'><b>" + E(t("aLinkedTo")) + ":</b> " + E(gthUserName(it.linkedMobile) || "-") + " (" + E(it.linkedMobile) + ")</div>" : "") +
           "<div><b>" + E(t("lAssigned")) + ":</b> " + E(it.assignedStaff || t("lNotAssigned")) + (it.assignedRole ? " (" + E(roleLabel(it.assignedRole)) + ")" : "") + "</div>" +
           (it.materials ? "<div style='color:#991b1b;'><b>" + E(t("aMaterials")) + ":</b> " + E(it.materials) + "</div>" : "") +
           (it.staffNotes ? "<div><b>" + E(t("aStaffNotes")) + ":</b> " + E(it.staffNotes) + "</div>" : "") +
@@ -3413,6 +3486,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           (!closed ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick=\"gthAdminSend(" + r + ",'close')\">" + E(t("aClose")) + "</button>" : "") +
           (it.status === "Resolved" ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenAdminCert(" + r + ")'>" + E(t("viewCert")) + "</button>" : "") +
           gthWaBtn("gthShareAdmin(" + r + ")") +
+          "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthLinkOpen(" + r + ")'>&#128279; " + E(t(it.linkedMobile ? "aLinkChange" : "aLinkBtn")) + "</button>" +
           "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthAdminDelete(" + r + ")'>" + E(t("aDelete")) + "</button>" +
           "<span id='msg_" + r + "' style='font-size:12px; font-weight:600;'></span>" +
         "</div>" +

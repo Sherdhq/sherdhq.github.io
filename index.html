@@ -141,6 +141,33 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
 
     .ad-chk { display: flex; gap: 6px; align-items: center; font-size: 13px; padding: 3px 0; }
     .ad-chkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; max-height: 240px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+    /* ----- Duty roster ----- */
+    .dr-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    .dr-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(135deg, #0c4a6e, #0e7490); color: #fff; cursor: pointer; user-select: none; }
+    .dr-head .dr-ic { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+    .dr-head .dr-tt { flex: 1; min-width: 0; }
+    .dr-head .dr-tt b { display: block; font-size: 15.5px; }
+    .dr-head .dr-tt span { font-size: 12px; opacity: 0.85; }
+    .dr-head .dr-chev { font-size: 18px; transition: transform 0.2s; }
+    .dr-card.closed .dr-chev { transform: rotate(-90deg); }
+    .dr-card.closed .dr-body { display: none; }
+    .dr-body { padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; background: #f8fafc; }
+    .dr-shift { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+    .dr-sh { display: flex; align-items: center; gap: 8px; padding: 9px 12px; color: #fff; font-weight: 700; font-size: 14px; }
+    .dr-sh .dr-count { margin-inline-start: auto; background: rgba(255,255,255,0.25); border-radius: 999px; padding: 1px 9px; font-size: 12px; }
+    .dr-sh.sm { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .dr-sh.se { background: linear-gradient(135deg, #f97316, #e11d48); }
+    .dr-sh.sn { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .dr-sh.so { background: linear-gradient(135deg, #64748b, #475569); }
+    .dr-trade { padding: 8px 10px 2px; }
+    .dr-trade h5 { margin: 0 0 4px 2px; font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #64748b; display: flex; gap: 6px; align-items: center; }
+    .dr-p { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; margin-bottom: 4px; }
+    .dr-p.me { background: #ecfdf5; outline: 1px solid #a7f3d0; }
+    .dr-av { width: 32px; height: 32px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: center; flex: none; }
+    .dr-nm { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: #0f172a; word-break: break-word; }
+    .dr-nm small { display: block; font-weight: 500; color: #64748b; font-size: 11.5px; }
+    .dr-you { background: #059669; color: #fff; border-radius: 999px; font-size: 10.5px; padding: 1px 8px; font-weight: 700; margin-inline-start: 4px; }
+    .dr-call { width: 30px; height: 30px; border-radius: 50%; background: #e0f2fe; color: #0369a1; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; flex: none; }
     .gth-notice { border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; border: 1px solid #bae6fd; border-inline-start: 5px solid #0284c7; background: #f0f9ff; color: #0c4a6e; display: flex; gap: 10px; align-items: flex-start; }
     .gth-notice.warning { border-color: #fcd34d; border-inline-start-color: #f59e0b; background: #fffbeb; color: #78350f; }
     .gth-notice.urgent { border-color: #fca5a5; border-inline-start-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
@@ -1049,7 +1076,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["sh_Evening", "Evening shift", "شام کی شفٹ"],
       ["sh_Night", "Night shift", "رات کی شفٹ"],
       ["sh_Other", "Shift not set", "شفٹ مقرر نہیں"],
-      ["rosterYou", "you", "آپ"],
+      ["rosterYou", "You", "آپ"],
+      ["rosterStaff", "staff on roster", "عملہ"],
+      ["sMatSent", "Material request sent. This complaint will come back to your list when the material is issued or available.", "سامان کی درخواست بھیج دی گئی۔ سامان جاری یا دستیاب ہونے پر یہ شکایت دوبارہ آپ کی فہرست میں آ جائے گی۔"],
       ["aNoCert", "No certificate (closed without material)", "سرٹیفکیٹ نہیں (سامان کے بغیر بند ہوئی)"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
@@ -2417,6 +2446,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         delete GTH_ST.photo[it.trackingId];
         if (res.photoError) alert(res.photoError);
         if (newItems.length) gthLoadMaterialItems();
+        if (action === "material") alert(t("sMatSent"));
         gthStaffReload(false);
       }).catch(function(err) { gthStaffMsg(idx, err.message || String(err), false); });
     }
@@ -2776,28 +2806,41 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
 
     // Users list se seedha us ek user ko pegham bhejne ke liye
     // ----- duty roster: pehle Morning, phir Evening, phir Night; har shift mein trade ke hisab se -----
-    const GTH_ROSTER = { ad: null, st: null, adAt: 0, stAt: 0 };
+    const GTH_ROSTER = { ad: null, st: null, adAt: 0, stAt: 0, open: (window.innerWidth || 1024) >= 640 };   // phone par band, computer par khula
     const GTH_SHIFT_ICON = { Morning: "&#127749;", Evening: "&#127751;", Night: "&#127769;", Other: "&#128337;" };
-    const GTH_SHIFT_COL = { Morning: "#f59e0b", Evening: "#ea580c", Night: "#4f46e5", Other: "#64748b" };
+    const GTH_SHIFT_CLS = { Morning: "sm", Evening: "se", Night: "sn", Other: "so" };
+    const GTH_TRADE_UI = { "Electrician": ["&#9889;", "#2563eb"], "AC Mechanic": ["&#10052;&#65039;", "#0891b2"], "Plumber": ["&#128703;", "#059669"], "Carpenter": ["&#128296;", "#b45309"] };
+    function gthInitials(name) {
+      const w = String(name || "").trim().split(/\s+/).filter(Boolean);
+      return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
+    }
+    function gthRosterToggle() { GTH_ROSTER.open = !GTH_ROSTER.open; gthRenderRosters(); }
     function gthRosterHtml(res, forAdmin) {
       const E = gthEsc;
       if (!res || !res.shifts || !res.shifts.length) return "";
-      let h = "<div class='gth-card' style='margin-bottom:12px;'><div style='font-weight:800; margin-bottom:8px;'>&#128197; " + E(t("aRoster")) + "</div>";
+      let totalAll = 0;
+      res.shifts.forEach(function(sh) { sh.trades.forEach(function(tr) { totalAll += tr.staff.length; }); });
+      let h = "<div class='dr-card" + (GTH_ROSTER.open ? "" : " closed") + "'>" +
+        "<div class='dr-head' onclick='gthRosterToggle()'><div class='dr-ic'>&#128197;</div>" +
+        "<div class='dr-tt'><b>" + E(t("aRoster")) + "</b><span>" + E(gthTodayStr()) + " &middot; " + totalAll + " " + E(t("rosterStaff")) + "</span></div>" +
+        "<div class='dr-chev'>&#9660;</div></div><div class='dr-body'>";
       res.shifts.forEach(function(sh) {
         const total = sh.trades.reduce(function(a, tr) { return a + tr.staff.length; }, 0);
-        h += "<div style='background:#f8fafc; border:1px solid #e2e8f0; border-inline-start:4px solid " + GTH_SHIFT_COL[sh.shift] + "; border-radius:8px; padding:8px 10px; margin-bottom:8px;'>" +
-          "<div style='font-weight:700;'>" + GTH_SHIFT_ICON[sh.shift] + " " + E(t("sh_" + sh.shift)) + " <span style='color:#64748b; font-weight:600;'>(" + total + ")</span></div>";
+        h += "<div class='dr-shift'><div class='dr-sh " + GTH_SHIFT_CLS[sh.shift] + "'><span>" + GTH_SHIFT_ICON[sh.shift] + "</span><span>" + E(t("sh_" + sh.shift)) + "</span><span class='dr-count'>" + total + "</span></div>";
         sh.trades.forEach(function(tr) {
-          const names = tr.staff.map(function(s) {
+          const ui = GTH_TRADE_UI[tr.role] || ["&#128295;", "#64748b"];
+          h += "<div class='dr-trade'><h5><span>" + ui[0] + "</span>" + E(roleLabel(tr.role)) + " (" + tr.staff.length + ")</h5>";
+          tr.staff.forEach(function(s) {
             const mine = res.me && s.id === res.me;
-            const mob = forAdmin && s.mobile ? " <span style='color:#64748b; font-size:11.5px;'>(" + E(s.mobile) + ")</span>" : "";
-            return mine ? "<b style='color:#047857;'>&#9733; " + E(s.name) + " (" + E(t("rosterYou")) + ")</b>" : "<span>" + E(s.name) + mob + "</span>";
-          }).join(", ");
-          h += "<div style='font-size:13px; margin-top:4px;'><b>" + E(roleLabel(tr.role)) + "</b> (" + tr.staff.length + "): " + names + "</div>";
+            h += "<div class='dr-p" + (mine ? " me" : "") + "'><div class='dr-av' style='background:" + ui[1] + ";'>" + E(gthInitials(s.name)) + "</div>" +
+              "<div class='dr-nm'>" + E(s.name) + (mine ? "<span class='dr-you'>" + E(t("rosterYou")) + "</span>" : "") + (forAdmin && s.mobile ? "<small>" + E(s.mobile) + "</small>" : "") + "</div>" +
+              (forAdmin && s.mobile ? "<a class='dr-call' href='tel:" + E(s.mobile) + "' onclick='event.stopPropagation()' title='Call'>&#128222;</a>" : "") + "</div>";
+          });
+          h += "</div>";
         });
-        h += "</div>";
+        h += "<div style='height:6px;'></div></div>";
       });
-      return h + "</div>";
+      return h + "</div></div>";
     }
     function gthRenderRosters() {
       const a = document.getElementById("gthAdRoster"), s = document.getElementById("gthStaffRoster");

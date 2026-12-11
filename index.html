@@ -942,7 +942,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["aStTotal", "Total complaints", "کل شکایات"],
       ["aStToday", "Registered today", "آج درج ہوئیں"],
       ["aStProg", "In progress", "کام جاری"],
-      ["aStAvg", "Avg. resolution time", "اوسط حل کا وقت"],
+      ["aStAvg", "Avg. resolution time (until staff Work Completed)", "اوسط حل کا وقت (عملے کے ورک کمپلیٹڈ تک)"],
       ["aHrs", "hrs", "گھنٹے"],
       ["aDays", "days", "دن"],
       ["aChartStatus", "Complaints by status", "حالت کے لحاظ سے شکایات"],
@@ -3327,9 +3327,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       items.forEach(function(i) { by[i.status] = (by[i.status] || 0) + 1; });
       const todayN = items.filter(function(i) { return String(i.dateTime).indexOf(today) === 0; }).length;
       let sum = 0, n = 0;
+      // Waqt: shikayat darj hone (ya material jari hone) se staff ke "Work Completed" click tak.
+      // Admin ke Resolve / Close ka waqt shamil nahi. Staff ka click na ho ya material diye baghair band hui shikayat average mein nahi.
       items.forEach(function(i) {
-        if (i.status === "Resolved" && i.completionDate) {
-          const a = gthParseDt(i.dateTime), b = gthParseDt(i.completionDate);
+        if ((i.status === "Resolved" || i.status === "Work Completed") && i.workDoneOn) {
+          if (i.materialIssuedAt === "NOT ISSUED") return;
+          let a = gthParseDt(i.dateTime);
+          const b = gthParseDt(i.workDoneOn);
+          const m = i.materialIssuedAt ? gthParseDt(i.materialIssuedAt) : null;
+          if (a && b && m && m >= a && b >= m) a = m;
           if (a && b && b >= a) { sum += (b - a); n++; }
         }
       });

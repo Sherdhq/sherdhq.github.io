@@ -316,6 +316,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         </div>
         <div id="gthStaffMsgs"></div>
         <div id="gthStaffStats" class="st-stats"></div>
+        <div id="gthStaffRoster"></div>
         <div id="gthStaffPwBox" class="st-pw-box" style="display: none;">
           <div class="gth-grid" style="margin-bottom: 10px;">
             <div><label class="gth-label" data-i18n="sOldPw">Current password</label><input type="password" id="gthPwOld" class="gth-input" /></div>
@@ -415,6 +416,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         <!-- Dashboard -->
         <div id="adTab_dash">
           <div id="gthAdStats" class="ad-stats"></div>
+        <div id="gthAdRoster"></div>
           <div id="gthAdCharts"></div>
           <div class="ad-card">
             <h4 data-i18n="aAttention">Needs your attention</h4>
@@ -1042,6 +1044,13 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["aLinkDone", "Linked", "جوڑ دیا گیا"],
       ["aLinkRemoved", "Link removed", "لنک ہٹا دیا گیا"],
       ["myRegBy", "Registered by", "درج کرنے والا"],
+      ["aRoster", "Duty Roster", "ڈیوٹی روسٹر"],
+      ["sh_Morning", "Morning shift", "صبح کی شفٹ"],
+      ["sh_Evening", "Evening shift", "شام کی شفٹ"],
+      ["sh_Night", "Night shift", "رات کی شفٹ"],
+      ["sh_Other", "Shift not set", "شفٹ مقرر نہیں"],
+      ["rosterYou", "you", "آپ"],
+      ["aNoCert", "No certificate (closed without material)", "سرٹیفکیٹ نہیں (سامان کے بغیر بند ہوئی)"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -1102,6 +1111,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       gthFillStaffSelect();
       if (typeof gthStaffRender === "function") gthStaffRender();
       if (typeof gthMyRender === "function") gthMyRender();
+      if (typeof gthRenderRosters === "function") gthRenderRosters();
       if (typeof gthHomeNoticeRender === "function") gthHomeNoticeRender();
       if (typeof gthRenderAdminList === "function") gthRenderAdminList();
       if (typeof gthRenderStaffMgmt === "function") gthRenderStaffMgmt();
@@ -1849,6 +1859,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       return o;
     }
 
+    // Material Required se admin ne saman diye baghair band ki ho to certificate nahi
+    function gthCertOk(it) {
+      if (!it || it.status !== "Resolved") return false;
+      const m = it.materialIssuedAt || "";
+      if (m === "NOT ISSUED") return false;
+      if (it.materials && !it.workDoneOn && !m) return false;
+      return true;
+    }
+
     function gthOpenAdminCert(rowIndex) { const it = gthFindItem(rowIndex); if (it) gthOpenCertObj(gthCertItem(it)); }
     function gthOpenStaffCert(idx) { const it = GTH_ST.items[idx]; if (it) gthOpenCertObj(gthCertItem(it, GTH_ST.role)); }
     function gthOpenStaffRecCert(idx) { const it = (GTH_ST.rec || [])[idx]; if (it) gthOpenCertObj(gthCertItem(it, GTH_ST.role)); }
@@ -1993,6 +2012,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthStaffLogout() {
+      GTH_ROSTER.st = null; { const r = document.getElementById("gthStaffRoster"); if (r) r.innerHTML = ""; }
       gthDeviceUnreg();
       gthStoreDel("gthStaffAuth");
       if (GTH_ST.timer) clearInterval(GTH_ST.timer);
@@ -2222,7 +2242,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         h += "<div class='gth-line' style='margin-top:6px;'>" + (it.completionDate ? "<b>" + E(t("aClosedOn")) + ":</b> " + E(it.completionDate) : "") + "</div>";
       }
       return h + "<div class='st-actions'>" +
-        (it.status === "Resolved" ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenStaffCert(" + idx + ")'>" + E(t("viewCert")) + "</button>" : "") +
+        (gthCertOk(it) ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenStaffCert(" + idx + ")'>" + E(t("viewCert")) + "</button>" : "") +
         gthWaBtn("gthShareStaff(" + idx + ")") + "</div></div>";
     }
 
@@ -2697,7 +2717,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
               (it.staffNotes ? "<div><b>" + gthEsc(t("sNotes")) + ":</b> " + gthEsc(it.staffNotes) + "</div>" : "") +
               (it.materials ? "<div><b>" + gthEsc(t("sMatReq")) + ":</b> " + gthEsc(it.materials) + "</div>" : "") +
             "</div>" + gthPhotoHtml(it) +
-            (it.status === "Resolved" ? "<div style='margin-top:6px;'><button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenStaffRecCert(" + ri + ")'>" + gthEsc(t("viewCert")) + "</button></div>" : "") + "</div>";
+            (gthCertOk(it) ? "<div style='margin-top:6px;'><button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenStaffRecCert(" + ri + ")'>" + gthEsc(t("viewCert")) + "</button></div>" : "") + "</div>";
         }).join("");
         body.innerHTML = h;
       }).catch(function(err) { body.innerHTML = "<div class='gth-alert gth-error'>" + gthEsc(err.message || String(err)) + "</div>"; });
@@ -2755,6 +2775,48 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     // Users list se seedha us ek user ko pegham bhejne ke liye
+    // ----- duty roster: pehle Morning, phir Evening, phir Night; har shift mein trade ke hisab se -----
+    const GTH_ROSTER = { ad: null, st: null, adAt: 0, stAt: 0 };
+    const GTH_SHIFT_ICON = { Morning: "&#127749;", Evening: "&#127751;", Night: "&#127769;", Other: "&#128337;" };
+    const GTH_SHIFT_COL = { Morning: "#f59e0b", Evening: "#ea580c", Night: "#4f46e5", Other: "#64748b" };
+    function gthRosterHtml(res, forAdmin) {
+      const E = gthEsc;
+      if (!res || !res.shifts || !res.shifts.length) return "";
+      let h = "<div class='gth-card' style='margin-bottom:12px;'><div style='font-weight:800; margin-bottom:8px;'>&#128197; " + E(t("aRoster")) + "</div>";
+      res.shifts.forEach(function(sh) {
+        const total = sh.trades.reduce(function(a, tr) { return a + tr.staff.length; }, 0);
+        h += "<div style='background:#f8fafc; border:1px solid #e2e8f0; border-inline-start:4px solid " + GTH_SHIFT_COL[sh.shift] + "; border-radius:8px; padding:8px 10px; margin-bottom:8px;'>" +
+          "<div style='font-weight:700;'>" + GTH_SHIFT_ICON[sh.shift] + " " + E(t("sh_" + sh.shift)) + " <span style='color:#64748b; font-weight:600;'>(" + total + ")</span></div>";
+        sh.trades.forEach(function(tr) {
+          const names = tr.staff.map(function(s) {
+            const mine = res.me && s.id === res.me;
+            const mob = forAdmin && s.mobile ? " <span style='color:#64748b; font-size:11.5px;'>(" + E(s.mobile) + ")</span>" : "";
+            return mine ? "<b style='color:#047857;'>&#9733; " + E(s.name) + " (" + E(t("rosterYou")) + ")</b>" : "<span>" + E(s.name) + mob + "</span>";
+          }).join(", ");
+          h += "<div style='font-size:13px; margin-top:4px;'><b>" + E(roleLabel(tr.role)) + "</b> (" + tr.staff.length + "): " + names + "</div>";
+        });
+        h += "</div>";
+      });
+      return h + "</div>";
+    }
+    function gthRenderRosters() {
+      const a = document.getElementById("gthAdRoster"), s = document.getElementById("gthStaffRoster");
+      if (a) a.innerHTML = GTH_ADMIN_PIN_IN_MEMORY ? gthRosterHtml(GTH_ROSTER.ad, true) : "";
+      if (s) s.innerHTML = GTH_ST.id ? gthRosterHtml(GTH_ROSTER.st, false) : "";
+    }
+    function gthLoadRoster(kind, force) {
+      const now = Date.now();
+      if (kind === "ad") {
+        if (!GTH_ADMIN_PIN_IN_MEMORY || (!force && GTH_ROSTER.ad && now - GTH_ROSTER.adAt < 300000)) return;
+        GTH_ROSTER.adAt = now;
+        gthCall("dutyRoster", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) { if (res && res.shifts) { GTH_ROSTER.ad = res; gthRenderRosters(); } }).catch(function() {});
+      } else {
+        if (!GTH_ST.id || (!force && GTH_ROSTER.st && now - GTH_ROSTER.stAt < 300000)) return;
+        GTH_ROSTER.stAt = now;
+        gthCall("dutyRoster", { staffId: GTH_ST.id, password: GTH_ST.pw }).then(function(res) { if (res && res.shifts) { GTH_ROSTER.st = res; gthRenderRosters(); } }).catch(function() {});
+      }
+    }
+
     // ----- shikayat ko registered account se jodna (admin) -----
     let GTH_LINK_ROW = 0;
     function gthUserName(mobile) {
@@ -2877,6 +2939,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       gthNotifRefresh();
       gthDeviceReg({ kind: "staff", staffId: id, password: token });
       gthTabLabel();
+      gthLoadRoster("st", true);
     }
 
     function gthStaffRestore() {
@@ -3197,6 +3260,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthAdminLogout() {
+      GTH_ROSTER.ad = null; { const r = document.getElementById("gthAdRoster"); if (r) r.innerHTML = ""; }
       gthDeviceUnreg();
       GTH_ADMIN_PIN_IN_MEMORY = "";
       GTH_ADMIN_ITEMS = [];
@@ -3322,25 +3386,11 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function gthRenderDash() {
       const statsBox = document.getElementById("gthAdStats");
       if (!statsBox) return;
+      gthLoadRoster("ad");
       const E = gthEsc, items = GTH_ADMIN_ITEMS, today = gthTodayStr();
       const by = {};
       items.forEach(function(i) { by[i.status] = (by[i.status] || 0) + 1; });
       const todayN = items.filter(function(i) { return String(i.dateTime).indexOf(today) === 0; }).length;
-      let sum = 0, n = 0;
-      // Waqt: shikayat darj hone (ya material jari hone) se staff ke "Work Completed" click tak.
-      // Admin ke Resolve / Close ka waqt shamil nahi. Staff ka click na ho ya material diye baghair band hui shikayat average mein nahi.
-      items.forEach(function(i) {
-        if ((i.status === "Resolved" || i.status === "Work Completed") && i.workDoneOn) {
-          if (i.materialIssuedAt === "NOT ISSUED") return;
-          let a = gthParseDt(i.dateTime);
-          const b = gthParseDt(i.workDoneOn);
-          const m = i.materialIssuedAt ? gthParseDt(i.materialIssuedAt) : null;
-          if (a && b && m && m >= a && b >= m) a = m;
-          if (a && b && b >= a) { sum += (b - a); n++; }
-        }
-      });
-      const avgH = n ? sum / n / 3600000 : 0;
-      const avgTxt = n ? (avgH >= 48 ? (avgH / 24).toFixed(1) + " " + t("aDays") : avgH.toFixed(1) + " " + t("aHrs")) : "-";
       const inProg = (by["Assigned"] || 0) + (by["In Progress"] || 0);
       const cards = [
         ["g1", "&#128203;", items.length, t("aStTotal"), "ALL"],
@@ -3349,8 +3399,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         ["g3", "&#128736;", inProg, t("aStProg"), "In Progress"],
         ["g4", "&#128230;", by["Material Required"] || 0, stLabel("Material Required"), "Material Required"],
         ["g6", "&#9989;", by["Work Completed"] || 0, stLabel("Work Completed"), "Work Completed"],
-        ["g5", "&#127937;", by["Resolved"] || 0, stLabel("Resolved"), "Resolved"],
-        ["g7", "&#9201;", avgTxt, t("aStAvg"), "Resolved"]
+        ["g5", "&#127937;", by["Resolved"] || 0, stLabel("Resolved"), "Resolved"]
       ];
       statsBox.innerHTML = cards.map(function(c) {
         return "<div class='ad-stat " + c[0] + "' onclick=\"gthAdGo('" + c[4] + "')\"><div class='i'>" + c[1] + "</div><div class='n'>" + c[2] + "</div><div class='l'>" + E(c[3]) + "</div></div>";
@@ -3468,6 +3517,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           "<div><b>" + E(t("lWork")) + ":</b> " + E(it.category) + " - " + E(it.issue) + "</div>" +
           (gthExtractAddDetails(it) ? "<div><b>" + E(t("sDetails")) + ":</b> " + E(gthExtractAddDetails(it)) + "</div>" : "") +
           "<div><b>" + E(t("sComplainant")) + ":</b> " + E(it.name) + (it.mobile ? " (" + E(it.mobile) + ")" : "") + " | " + E(it.dateTime) + "</div>" +
+          (it.status === "Resolved" && !gthCertOk(it) ? "<div style='color:#92400e;'>&#9888; " + E(t("aNoCert")) + "</div>" : "") +
           (it.linkedMobile ? "<div style='color:#0c4a6e;'><b>" + E(t("aLinkedTo")) + ":</b> " + E(gthUserName(it.linkedMobile) || "-") + " (" + E(it.linkedMobile) + ")</div>" : "") +
           "<div><b>" + E(t("lAssigned")) + ":</b> " + E(it.assignedStaff || t("lNotAssigned")) + (it.assignedRole ? " (" + E(roleLabel(it.assignedRole)) + ")" : "") + "</div>" +
           (it.materials ? "<div style='color:#991b1b;'><b>" + E(t("aMaterials")) + ":</b> " + E(it.materials) + "</div>" : "") +
@@ -3490,7 +3540,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           "<button type='button' class='gth-btn gth-btn-sm' onclick=\"gthAdminSend(" + r + ",'save')\">" + E(t("aSaveAssign")) + "</button>" +
           (it.status === "Material Required" ? "<button type='button' class='gth-btn gth-btn-sm gth-amber' onclick=\"gthAdminSend(" + r + ",'materialIssued')\">" + E(t("aMatIssued")) + "</button>" : "") +
           (!closed ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick=\"gthAdminSend(" + r + ",'close')\">" + E(t("aClose")) + "</button>" : "") +
-          (it.status === "Resolved" ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenAdminCert(" + r + ")'>" + E(t("viewCert")) + "</button>" : "") +
+          (gthCertOk(it) ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenAdminCert(" + r + ")'>" + E(t("viewCert")) + "</button>" : "") +
           gthWaBtn("gthShareAdmin(" + r + ")") +
           "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthLinkOpen(" + r + ")'>&#128279; " + E(t(it.linkedMobile ? "aLinkChange" : "aLinkBtn")) + "</button>" +
           "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthAdminDelete(" + r + ")'>" + E(t("aDelete")) + "</button>" +

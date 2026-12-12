@@ -265,10 +265,6 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           <label class="gth-label" data-i18n="fCat">Complaint Category *</label>
           <select id="gth_category" class="gth-select" required="required" onchange="gthUpdateCategoryOptions()">
             <option value="" data-i18n="selCat">-- Select Category --</option>
-            <option value="Electrical Maintenance">Electrical Maintenance</option>
-            <option value="Plumbing Maintenance">Plumbing Maintenance</option>
-            <option value="Air Conditioning (HVAC) Maintenance">اAir Conditioning (HVAC) Maintenance</option>
-            <option value="Carpentry Maintenance">Carpentry Maintenance</option>
           </select>
         </div>
         <div style="grid-column: 1 / -1;">
@@ -287,15 +283,6 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       <button type="submit" id="gthSubmitBtn" class="gth-btn" style="width: 100%;" data-i18n="btnSubmit">Submit Complaint</button>
       <div id="gthRegisterResult" style="display: none;"></div>
 
-      <!-- WhatsApp complaint box -->
-      <div class="gth-wa-box">
-        <div class="gth-wa-qr" id="gthWaQr"></div>
-        <div class="gth-wa-txt">
-          <div class="t1" data-i18n="waTitle">Register complaint via WhatsApp</div>
-          <div class="t2" data-i18n="waDesc">Scan the QR code with your phone or tap the button to send your complaint on WhatsApp.</div>
-          <a class="gth-btn gth-wa gth-wa-link" id="gthWaLink" href="https://wa.me/923398846499" target="_blank" rel="noopener" data-i18n="waBtn">Complain on WhatsApp</a>
-        </div>
-      </div>
     </form>
 
     <!-- ========== TAB 2: TRACK ========== -->
@@ -438,6 +425,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           <button type="button" id="adNav_staff" data-i18n="aNavStaff" onclick="gthAdminTab('staff')">Staff</button>
           <button type="button" id="adNav_users" data-i18n="aNavUsers" onclick="gthAdminTab('users')">Accounts</button>
           <button type="button" id="adNav_settings" data-i18n="aNavSet" onclick="gthAdminTab('settings')">Settings</button>
+          <button type="button" id="adNav_trades" data-i18n="aNavTrades" onclick="gthAdminTab('trades')">Trades &amp; Admins</button>
         </div>
 
         <!-- Dashboard -->
@@ -466,10 +454,6 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
             </select>
             <select id="gthAdminFilterRole" class="gth-select" onchange="gthAdFilterChanged()">
               <option value="ALL" data-i18n="aAllRoles">All Trades</option>
-              <option value="Electrician" data-i18n="role_Electrician">Electrician</option>
-              <option value="Plumber" data-i18n="role_Plumber">Plumber</option>
-              <option value="AC Mechanic" data-i18n="role_ACMechanic">AC Mechanic</option>
-              <option value="Carpenter" data-i18n="role_Carpenter">Carpenter</option>
             </select>
             <select id="gthAdFilterPri" class="gth-select" onchange="gthAdFilterChanged()">
               <option value="ALL" data-i18n="aAllPri">All priorities</option>
@@ -518,10 +502,6 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
             <label class="gth-label" data-i18n="aMsgText">Message</label>
             <textarea id="gthMsgText" rows="4" class="gth-textarea" maxlength="1500" style="margin-bottom: 10px;"></textarea>
             <div id="gthMsgTradeBox" style="display: none;" class="ad-chkgrid">
-              <label class="ad-chk"><input type="checkbox" name="gthMsgTr" value="Electrician" /> <span data-i18n="role_Electrician">Electrician</span></label>
-              <label class="ad-chk"><input type="checkbox" name="gthMsgTr" value="Plumber" /> <span data-i18n="role_Plumber">Plumber</span></label>
-              <label class="ad-chk"><input type="checkbox" name="gthMsgTr" value="AC Mechanic" /> <span data-i18n="role_ACMechanic">AC Mechanic</span></label>
-              <label class="ad-chk"><input type="checkbox" name="gthMsgTr" value="Carpenter" /> <span data-i18n="role_Carpenter">Carpenter</span></label>
             </div>
             <div id="gthMsgStaffBox" style="display: none;">
               <div style="display: flex; gap: 8px; margin-bottom: 6px;">
@@ -590,12 +570,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
               <div class="gth-assign-grid" style="border-top: none; margin-top: 6px; padding-top: 0;">
                 <div><label class="gth-label" data-i18n="mName">Name *</label><input type="text" id="snew_name" class="gth-input" /></div>
                 <div><label class="gth-label" data-i18n="mRole">Trade *</label>
-                  <select id="snew_role" class="gth-select">
-                    <option value="Electrician" data-i18n="role_Electrician">Electrician</option>
-                    <option value="Plumber" data-i18n="role_Plumber">Plumber</option>
-                    <option value="AC Mechanic" data-i18n="role_ACMechanic">AC Mechanic</option>
-                    <option value="Carpenter" data-i18n="role_Carpenter">Carpenter</option>
-                  </select>
+                  <select id="snew_role" class="gth-select"></select>
                 </div>
                 <div><label class="gth-label" data-i18n="mMobile">Mobile</label><input type="text" id="snew_mobile" class="gth-input" /></div>
                 <div><label class="gth-label" data-i18n="mEmail">Email</label><input type="email" id="snew_email" class="gth-input" /></div>
@@ -620,6 +595,41 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         </div>
 
         <!-- Settings -->
+        <!-- Trades & trade admins (main admin only) -->
+        <div id="adTab_trades" style="display: none;">
+          <div class="ad-card">
+            <h4 data-i18n="aTrTitle">Trades and complaint categories</h4>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;" data-i18n="aTrHint">Each category belongs to one trade (the staff who do that work). Add a new category here, then add its staff in the Staff tab. A deactivated category no longer appears on the complaint form.</div>
+            <div id="gthTradeList"></div>
+            <div style="border-top: 1px dashed #cbd5e1; margin-top: 12px; padding-top: 12px;">
+              <div class="gth-grid" style="margin-bottom: 10px;">
+                <div><label class="gth-label" data-i18n="aTrCat">New category</label><input type="text" id="gthTrCategory" class="gth-input" maxlength="60" placeholder="e.g. Generator Maintenance" /></div>
+                <div><label class="gth-label" data-i18n="aTrRole">Trade (staff role)</label><input type="text" id="gthTrRole" class="gth-input" maxlength="40" list="gthTrRoleList" placeholder="e.g. Generator Operator" /><datalist id="gthTrRoleList"></datalist></div>
+              </div>
+              <button type="button" class="gth-btn gth-btn-sm" data-i18n="aTrAdd" onclick="gthSaveTrade()">Add category</button>
+              <span id="gthTrMsg" style="font-size: 12px; font-weight: 600; margin-inline-start: 8px;"></span>
+            </div>
+          </div>
+          <div class="ad-card">
+            <h4 data-i18n="aTaTitle">Trade admins</h4>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;" data-i18n="aTaHint">A trade admin logs in on the normal Login page with mobile number and password. They see and manage only the complaints, staff, roster and messages of their own trade. You keep full control of everything.</div>
+            <div id="gthTadminList"></div>
+            <div style="border-top: 1px dashed #cbd5e1; margin-top: 12px; padding-top: 12px;">
+              <input type="hidden" id="gthTaRow" value="" />
+              <div class="gth-grid" style="margin-bottom: 10px;">
+                <div><label class="gth-label" data-i18n="aTaName">Name *</label><input type="text" id="gthTaName" class="gth-input" maxlength="60" /></div>
+                <div><label class="gth-label" data-i18n="aTaMobile">Mobile (used to login) *</label><input type="text" id="gthTaMobile" class="gth-input" maxlength="20" placeholder="03XXXXXXXXX" /></div>
+                <div><label class="gth-label" data-i18n="aTaTrade">Trade *</label><select id="gthTaTrade" class="gth-select"></select></div>
+                <div><label class="gth-label" data-i18n="aTaPass">Password *</label><input type="password" id="gthTaPass" class="gth-input" autocomplete="new-password" /></div>
+              </div>
+              <div style="font-size: 11.5px; color: #64748b; margin-bottom: 8px;" id="gthTaPassNote"></div>
+              <button type="button" class="gth-btn gth-btn-sm" data-i18n="aTaSave" onclick="gthSaveTadmin()">Save trade admin</button>
+              <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aTaClear" onclick="gthTadminClear()">Clear form</button>
+              <span id="gthTaMsg" style="font-size: 12px; font-weight: 600; margin-inline-start: 8px;"></span>
+            </div>
+          </div>
+        </div>
+
         <div id="adTab_settings" style="display: none;">
           <div class="ad-card">
             <h4 data-i18n="aSettings">Settings</h4>
@@ -1080,6 +1090,30 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["rosterStaff", "staff on roster", "عملہ"],
       ["sMatSent", "Material request sent. This complaint will come back to your list when the material is issued or available.", "سامان کی درخواست بھیج دی گئی۔ سامان جاری یا دستیاب ہونے پر یہ شکایت دوبارہ آپ کی فہرست میں آ جائے گی۔"],
       ["aNoCert", "No certificate (closed without material)", "سرٹیفکیٹ نہیں (سامان کے بغیر بند ہوئی)"],
+      ["aNavTrades", "Trades & Admins", "ٹریڈز اور ایڈمن"],
+      ["aTrTitle", "Trades and complaint categories", "ٹریڈز اور شکایت کی اقسام"],
+      ["aTrHint", "Each category belongs to one trade (the staff who do that work). Add a new category here, then add its staff in the Staff tab. A deactivated category no longer appears on the complaint form.", "ہر قسم ایک ٹریڈ (اس کام کے عملے) سے جڑی ہوتی ہے۔ یہاں نئی قسم شامل کریں، پھر Staff ٹیب میں اس کا عملہ شامل کریں۔ بند کی گئی قسم شکایت فارم میں نظر نہیں آتی۔"],
+      ["aTrCat", "New category", "نئی قسم"],
+      ["aTrRole", "Trade (staff role)", "ٹریڈ (عملے کا کردار)"],
+      ["aTrAdd", "Add category", "قسم شامل کریں"],
+      ["aTrAdded", "Category added", "قسم شامل ہو گئی"],
+      ["aTrActive", "Active", "فعال"],
+      ["aTrInactive", "Inactive", "بند"],
+      ["aTrActivate", "Activate", "فعال کریں"],
+      ["aTrDeactivate", "Deactivate", "بند کریں"],
+      ["aTaTitle", "Trade admins", "ٹریڈ ایڈمن"],
+      ["aTaHint", "A trade admin logs in on the normal Login page with mobile number and password. They see and manage only the complaints, staff, roster and messages of their own trade. You keep full control of everything.", "ٹریڈ ایڈمن عام لاگ اِن صفحے پر موبائل نمبر اور پاس ورڈ سے لاگ اِن کرتا ہے۔ وہ صرف اپنے ٹریڈ کی شکایات، عملہ، روسٹر اور پیغامات دیکھتا اور سنبھالتا ہے۔ آپ کے پاس ہر چیز کا مکمل اختیار برقرار رہتا ہے۔"],
+      ["aTaName", "Name *", "نام *"],
+      ["aTaMobile", "Mobile (used to login) *", "موبائل (لاگ اِن کے لیے) *"],
+      ["aTaTrade", "Trade *", "ٹریڈ *"],
+      ["aTaPass", "Password *", "پاس ورڈ *"],
+      ["aTaPassKeep", "Leave the password empty to keep the current one.", "موجودہ پاس ورڈ رکھنے کے لیے خالی چھوڑیں۔"],
+      ["aTaSave", "Save trade admin", "ٹریڈ ایڈمن محفوظ کریں"],
+      ["aTaSaved", "Saved", "محفوظ ہو گیا"],
+      ["aTaEdit", "Edit", "ترمیم"],
+      ["aTaClear", "Clear form", "فارم صاف کریں"],
+      ["aTaNone", "No trade admin yet.", "ابھی کوئی ٹریڈ ایڈمن نہیں۔"],
+      ["aTaBadge", "Trade admin", "ٹریڈ ایڈمن"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -1119,7 +1153,10 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function t(k) { return GTH_I18N[GTH_LANG][k] || GTH_I18N.en[k] || k; }
     function stKey(s) { return "st_" + String(s || "Pending").replace(/ /g, ""); }
     function stLabel(s) { return t(stKey(s)); }
-    function roleLabel(r) { return t("role_" + String(r || "").replace(/ /g, "")); }
+    function roleLabel(r) {
+      const k = "role_" + String(r || "").replace(/ /g, "");
+      return (GTH_I18N[GTH_LANG] && GTH_I18N[GTH_LANG][k]) || GTH_I18N.en[k] || String(r || "");   // naye trade ka naam jaisa likha ho waisa
+    }
     function prLabel(p) { return t("p" + String(p || "Normal")); }
 
     function gthApplyLang() {
@@ -1141,6 +1178,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       if (typeof gthStaffRender === "function") gthStaffRender();
       if (typeof gthMyRender === "function") gthMyRender();
       if (typeof gthRenderRosters === "function") gthRenderRosters();
+      if (typeof gthRenderTradeInputs === "function") gthRenderTradeInputs();
       if (typeof gthHomeNoticeRender === "function") gthHomeNoticeRender();
       if (typeof gthRenderAdminList === "function") gthRenderAdminList();
       if (typeof gthRenderStaffMgmt === "function") gthRenderStaffMgmt();
@@ -1408,14 +1446,64 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ]
     };
 
-    // Category se trade: Plumbing -> Plumber, AC / HVAC -> AC Mechanic, baqi -> Electrician
+    // ----- Trades: category -> trade (sheet "Trades" se; admin naya trade add kar sakta hai) -----
+    let GTH_TRADES = [
+      { category: "Electrical Maintenance", role: "Electrician" },
+      { category: "Plumbing Maintenance", role: "Plumber" },
+      { category: "Air Conditioning (HVAC) Maintenance", role: "AC Mechanic" },
+      { category: "Carpentry Maintenance", role: "Carpenter" }
+    ];
+    let GTH_TRD = { trades: [], tadmins: [], roles: [] };
+    let GTH_ADMIN_CTX = { main: true, trade: "", name: "" };
+    function gthRoles() {
+      const out = [];
+      GTH_TRADES.concat(GTH_TRD.roles.map(function(r) { return { role: r }; })).forEach(function(x) { if (out.indexOf(x.role) < 0) out.push(x.role); });
+      GTH_STAFF_LIST.forEach(function(x) { if (x.role && out.indexOf(x.role) < 0) out.push(x.role); });
+      return out;
+    }
+    function gthRolesAllowed() { return (!GTH_ADMIN_CTX.main && GTH_ADMIN_CTX.trade) ? [GTH_ADMIN_CTX.trade] : gthRoles(); }
     function gthRoleForCategory(cat) {
+      const low = String(cat || "").trim().toLowerCase();
+      for (let i = 0; i < GTH_TRADES.length; i++) { if (GTH_TRADES[i].category.toLowerCase() === low) return GTH_TRADES[i].role; }
       cat = String(cat || "");
       if (cat.indexOf("Plumbing") > -1) return "Plumber";
       if (cat.indexOf("Air Conditioning") > -1 || cat.indexOf("HVAC") > -1) return "AC Mechanic";
       if (cat.indexOf("Carpent") > -1) return "Carpenter";
       return "Electrician";
     }
+    function gthRenderTradeInputs() {
+      const E = gthEsc;
+      const cat = document.getElementById("gth_category");
+      if (cat) {
+        const cur = cat.value;
+        cat.innerHTML = "<option value=''>" + E(t("selCat")) + "</option>" + GTH_TRADES.map(function(x) { return "<option value='" + E(x.category) + "'>" + E(x.category) + "</option>"; }).join("");
+        cat.value = cur;
+      }
+      const fr = document.getElementById("gthAdminFilterRole");
+      if (fr) {
+        const cur2 = fr.value || "ALL";
+        fr.innerHTML = "<option value='ALL'>" + E(t("aAllRoles")) + "</option>" + gthRolesAllowed().map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+        fr.value = cur2;
+      }
+      const tb = document.getElementById("gthMsgTradeBox");
+      if (tb) {
+        const on = {};
+        Array.prototype.forEach.call(tb.querySelectorAll("input:checked"), function(i) { on[i.value] = 1; });
+        tb.innerHTML = gthRolesAllowed().map(function(r) { return "<label class='ad-chk'><input type='checkbox' name='gthMsgTr' value='" + E(r) + "'" + (on[r] ? " checked='checked'" : "") + " /> <span>" + E(roleLabel(r)) + "</span></label>"; }).join("");
+      }
+      const sr = document.getElementById("snew_role");
+      if (sr) {
+        const cur3 = sr.value;
+        sr.innerHTML = gthRolesAllowed().map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+        if (cur3) sr.value = cur3;
+      }
+    }
+    function gthLoadTrades() {
+      gthCall("getTrades").then(function(r) {
+        if (Array.isArray(r) && r.length) { GTH_TRADES = r; gthRenderTradeInputs(); }
+      }).catch(function() {});
+    }
+
     function gthRoleForItem(item) { return item.assignedRole || gthRoleForCategory(item.category); }
 
     let GTH_STAFF_LIST = [];
@@ -2000,7 +2088,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       f.value = "";
       f.textContent = t("sSelName");
       sel.appendChild(f);
-      ["Electrician", "Plumber", "AC Mechanic", "Carpenter"].forEach(function(role) {
+      gthRoles().forEach(function(role) {
         const g = GTH_STAFF_LIST.filter(function(s) { return s.role === role; })
           .sort(function(a, b) { return a.name.localeCompare(b.name); });
         if (!g.length) return;
@@ -2516,6 +2604,14 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       first.then(function(r) {
         if (!r || r.error || r.success === false) throw new Error((r && (r.error || r.message)) || t("err"));
         const tok = r.token || "";
+        if (r.kind === "tadmin") {
+          GTH_ADMIN_PIN_IN_MEMORY = tok;
+          gthStoreSet("gthAdminAuth", { token: tok }, remember);
+          document.getElementById("gthMyPw").value = "";
+          return gthAdminEnter().then(function() { gthSwitchTab("my"); }).catch(function(e) {
+            GTH_ADMIN_PIN_IN_MEMORY = ""; gthStoreDel("gthAdminAuth"); throw e;
+          });
+        }
         if (r.kind === "staff") {
           return gthCall("staffTasks", { staffId: r.staffId, password: tok }).then(function(res) {
             if (!res || res.error || !res.staff) throw new Error((res && res.error) || t("err"));
@@ -2810,6 +2906,11 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     const GTH_SHIFT_ICON = { Morning: "&#127749;", Evening: "&#127751;", Night: "&#127769;", Other: "&#128337;" };
     const GTH_SHIFT_CLS = { Morning: "sm", Evening: "se", Night: "sn", Other: "so" };
     const GTH_TRADE_UI = { "Electrician": ["&#9889;", "#2563eb"], "AC Mechanic": ["&#10052;&#65039;", "#0891b2"], "Plumber": ["&#128703;", "#059669"], "Carpenter": ["&#128296;", "#b45309"] };
+    function gthRoleColor(role) {
+      const pal = ["#7c3aed", "#db2777", "#0d9488", "#ca8a04", "#4f46e5", "#be123c", "#15803d", "#c2410c"];
+      let h = 0; String(role || "").split("").forEach(function(ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+      return pal[h % pal.length];
+    }
     function gthInitials(name) {
       const w = String(name || "").trim().split(/\s+/).filter(Boolean);
       return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
@@ -2828,7 +2929,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         const total = sh.trades.reduce(function(a, tr) { return a + tr.staff.length; }, 0);
         h += "<div class='dr-shift'><div class='dr-sh " + GTH_SHIFT_CLS[sh.shift] + "'><span>" + GTH_SHIFT_ICON[sh.shift] + "</span><span>" + E(t("sh_" + sh.shift)) + "</span><span class='dr-count'>" + total + "</span></div>";
         sh.trades.forEach(function(tr) {
-          const ui = GTH_TRADE_UI[tr.role] || ["&#128295;", "#64748b"];
+          const ui = GTH_TRADE_UI[tr.role] || ["&#128295;", gthRoleColor(tr.role)];
           h += "<div class='dr-trade'><h5><span>" + ui[0] + "</span>" + E(roleLabel(tr.role)) + " (" + tr.staff.length + ")</h5>";
           tr.staff.forEach(function(s) {
             const mine = res.me && s.id === res.me;
@@ -2858,6 +2959,89 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         GTH_ROSTER.stAt = now;
         gthCall("dutyRoster", { staffId: GTH_ST.id, password: GTH_ST.pw }).then(function(res) { if (res && res.shifts) { GTH_ROSTER.st = res; gthRenderRosters(); } }).catch(function() {});
       }
+    }
+
+    // ----- Trades & Admins tab (sirf main admin) -----
+    function gthTradesOpen() {
+      gthCall("adminTradesData", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
+        if (!res || res.error || res.success === false) { gthToast((res && (res.error || res.message)) || t("err")); return; }
+        GTH_TRD = { trades: res.trades || [], tadmins: res.tadmins || [], roles: res.roles || [] };
+        gthRenderTrades();
+      }).catch(function(err) { gthToast(err.message || String(err)); });
+    }
+    function gthRenderTrades() {
+      const E = gthEsc;
+      const box = document.getElementById("gthTradeList");
+      box.innerHTML = GTH_TRD.trades.map(function(tr) {
+        const on = String(tr.status).toLowerCase() !== "inactive";
+        return "<div style='display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding:8px 0;'>" +
+          "<div><b>" + E(tr.category) + "</b> <span style='color:#64748b;'>&rarr;</span> " + E(roleLabel(tr.role)) + "</div>" +
+          "<div style='display:flex; gap:6px; align-items:center;'><span class='ad-pill'>" + E(t(on ? "aTrActive" : "aTrInactive")) + "</span>" +
+          "<button type='button' class='gth-btn gth-btn-sm " + (on ? "gth-grey" : "gth-green") + "' onclick='gthTradeStatus(" + tr.rowIndex + ",\"" + (on ? "Inactive" : "Active") + "\")'>" + E(t(on ? "aTrDeactivate" : "aTrActivate")) + "</button></div></div>";
+      }).join("");
+      document.getElementById("gthTrRoleList").innerHTML = GTH_TRD.roles.map(function(r) { return "<option value='" + E(r) + "'>"; }).join("");
+      const sel = document.getElementById("gthTaTrade"), cur = sel.value;
+      sel.innerHTML = GTH_TRD.roles.map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+      if (cur) sel.value = cur;
+      const tl = document.getElementById("gthTadminList");
+      tl.innerHTML = GTH_TRD.tadmins.length ? GTH_TRD.tadmins.map(function(a) {
+        const on = String(a.status).toLowerCase() !== "inactive";
+        return "<div style='display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding:8px 0;'>" +
+          "<div><b>" + E(a.name) + "</b> <span style='color:#64748b; font-size:12px;'>(" + E(a.mobile) + ")</span><div style='font-size:12px; color:#0c4a6e;'>" + E(roleLabel(a.trade)) + "</div></div>" +
+          "<div style='display:flex; gap:6px; align-items:center; flex-wrap:wrap;'><span class='ad-pill'>" + E(t(on ? "aTrActive" : "aTrInactive")) + "</span>" +
+          "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthTadminEdit(" + a.rowIndex + ")'>" + E(t("aTaEdit")) + "</button>" +
+          "<button type='button' class='gth-btn gth-btn-sm " + (on ? "gth-grey" : "gth-green") + "' onclick='gthTadminStatus(" + a.rowIndex + ",\"" + (on ? "Inactive" : "Active") + "\")'>" + E(t(on ? "aTrDeactivate" : "aTrActivate")) + "</button></div></div>";
+      }).join("") : "<div style='font-size:12.5px; color:#64748b;'>" + E(t("aTaNone")) + "</div>";
+      gthRenderTradeInputs();
+    }
+    function gthSaveTrade() {
+      const msg = document.getElementById("gthTrMsg");
+      msg.style.color = "#475569"; msg.textContent = "...";
+      gthCall("adminSaveTrade", { pin: GTH_ADMIN_PIN_IN_MEMORY, category: document.getElementById("gthTrCategory").value.trim(), role: document.getElementById("gthTrRole").value.trim() }).then(function(res) {
+        if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
+        msg.style.color = "#047857"; msg.textContent = t("aTrAdded");
+        document.getElementById("gthTrCategory").value = ""; document.getElementById("gthTrRole").value = "";
+        gthTradesOpen(); gthLoadTrades();
+      }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
+    }
+    function gthTradeStatus(row, status) {
+      gthCall("adminSaveTrade", { pin: GTH_ADMIN_PIN_IN_MEMORY, op: "status", rowIndex: row, status: status }).then(function(res) {
+        if (!res || res.error || res.success === false) { gthToast((res && (res.error || res.message)) || t("err")); return; }
+        gthTradesOpen(); gthLoadTrades();
+      }).catch(function(err) { gthToast(err.message || String(err)); });
+    }
+    function gthTadminClear() {
+      ["gthTaRow", "gthTaName", "gthTaMobile", "gthTaPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+      document.getElementById("gthTaPassNote").textContent = "";
+      document.getElementById("gthTaMsg").textContent = "";
+    }
+    function gthTadminEdit(row) {
+      const a = GTH_TRD.tadmins.filter(function(x) { return x.rowIndex === row; })[0];
+      if (!a) return;
+      document.getElementById("gthTaRow").value = a.rowIndex;
+      document.getElementById("gthTaName").value = a.name;
+      document.getElementById("gthTaMobile").value = a.mobile;
+      document.getElementById("gthTaTrade").value = a.trade;
+      document.getElementById("gthTaPass").value = "";
+      document.getElementById("gthTaPassNote").textContent = t("aTaPassKeep");
+      document.getElementById("gthTaName").focus();
+    }
+    function gthSaveTadmin(over) {
+      const msg = document.getElementById("gthTaMsg");
+      msg.style.color = "#475569"; msg.textContent = "...";
+      const p = Object.assign({ pin: GTH_ADMIN_PIN_IN_MEMORY, rowIndex: document.getElementById("gthTaRow").value || 0,
+        name: document.getElementById("gthTaName").value.trim(), mobile: document.getElementById("gthTaMobile").value.trim(),
+        trade: document.getElementById("gthTaTrade").value, password: document.getElementById("gthTaPass").value }, over || {});
+      gthCall("adminSaveTradeAdmin", p).then(function(res) {
+        if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
+        msg.style.color = "#047857"; msg.textContent = t("aTaSaved");
+        gthTadminClear(); gthTradesOpen();
+      }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
+    }
+    function gthTadminStatus(row, status) {
+      const a = GTH_TRD.tadmins.filter(function(x) { return x.rowIndex === row; })[0];
+      if (!a) return;
+      gthSaveTadmin({ rowIndex: a.rowIndex, name: a.name, mobile: a.mobile, trade: a.trade, password: "", status: status });
     }
 
     // ----- shikayat ko registered account se jodna (admin) -----
@@ -3274,8 +3458,29 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       });
     }
 
+    function gthApplyAdminCtx() {
+      const main = GTH_ADMIN_CTX.main;
+      ["users", "settings", "trades"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = main ? "" : "none"; });
+      const sel = document.getElementById("gthMsgTarget");
+      if (sel) {
+        Array.prototype.forEach.call(sel.options, function(o) {
+          const blocked = !main && ["trade", "users", "user"].indexOf(o.value) > -1;
+          o.hidden = blocked; o.disabled = blocked;
+        });
+        if (sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].disabled) sel.value = "all";
+      }
+      const nt = document.getElementById("gthNoticeTitle");
+      if (nt && nt.closest) { const card = nt.closest(".ad-card"); if (card) card.style.display = main ? "" : "none"; }
+      gthRenderTradeInputs();
+    }
+
     function gthAdminEnter() {
-      return gthCall("getAllComplaintsForAdmin", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
+      return gthCall("adminWho", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(w) {
+        if (!w || w.error || !w.success) throw new Error((w && w.error) || t("err"));
+        GTH_ADMIN_CTX = { main: !!w.main, trade: w.trade || "", name: w.name || "" };
+        gthApplyAdminCtx();
+        return gthCall("getAllComplaintsForAdmin", { pin: GTH_ADMIN_PIN_IN_MEMORY });
+      }).then(function(res) {
         if (res && res.error) throw new Error(res.error);
         if (!Array.isArray(res)) throw new Error("Unexpected response from script.");
         GTH_ADMIN_ITEMS = res;
@@ -3303,6 +3508,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthAdminLogout() {
+      GTH_ADMIN_CTX = { main: true, trade: "", name: "" };
       GTH_ROSTER.ad = null; { const r = document.getElementById("gthAdRoster"); if (r) r.innerHTML = ""; }
       gthDeviceUnreg();
       GTH_ADMIN_PIN_IN_MEMORY = "";
@@ -3343,11 +3549,12 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
 
     function gthAdminTab(tab) {
       GTH_AD.tab = tab;
-      ["dash", "list", "msgs", "staff", "users", "settings"].forEach(function(k) {
+      ["dash", "list", "msgs", "staff", "users", "settings", "trades"].forEach(function(k) {
         document.getElementById("adTab_" + k).style.display = k === tab ? "block" : "none";
         document.getElementById("adNav_" + k).className = k === tab ? "on" : "";
       });
-      document.getElementById("gthAdSub").textContent = gthTodayStr();
+      document.getElementById("gthAdSub").textContent = gthTodayStr() + (GTH_ADMIN_CTX.main ? "" : " \u00b7 " + t("aTaBadge") + ": " + roleLabel(GTH_ADMIN_CTX.trade));
+      if (tab === "trades") gthTradesOpen();
       if (tab === "dash" || tab === "list") gthRenderAdminList();
       if (tab === "msgs") gthMsgOpen();
       if (tab === "staff") gthLoadStaffMgmt();
@@ -3464,7 +3671,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       }).join("");
 
       // trade bars
-      const trades = ["Electrician", "Plumber", "AC Mechanic", "Carpenter"].map(function(r) {
+      const trades = gthRoles().map(function(r) {
         return [roleLabel(r), items.filter(function(i) { return gthRoleForItem(i) === r; }).length];
       });
 
@@ -3573,7 +3780,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         "<details class='ad-manage'><summary>&#9881; " + E(t("aManage2")) + "</summary>" +
           "<div class='gth-assign-grid'>" +
             "<div><label class='gth-label'>" + E(t("aRole")) + "</label><select id='role_" + r + "' class='gth-select' onchange='gthOnRoleChange(" + r + ")'>" +
-              ["Electrician", "Plumber", "AC Mechanic", "Carpenter"].map(function(x) { return "<option value='" + x + "'" + (role === x ? " selected" : "") + ">" + E(roleLabel(x)) + "</option>"; }).join("") + "</select></div>" +
+              gthRolesAllowed().map(function(x) { return "<option value='" + x + "'" + (role === x ? " selected" : "") + ">" + E(roleLabel(x)) + "</option>"; }).join("") + "</select></div>" +
             "<div><label class='gth-label'>" + E(t("aStaff")) + "</label><select id='staff_" + r + "' class='gth-select'>" + gthStaffOptionsHtml(role, it) + "</select></div>" +
             "<div><label class='gth-label'>" + E(t("aStatus")) + "</label><select id='status_" + r + "' class='gth-select'>" + statusOpts + "</select></div>" +
             "<div><label class='gth-label'>" + E(t("aRemarks")) + "</label><input type='text' id='remarks_" + r + "' class='gth-input' value='" + E(it.remarks) + "'></div>" +
@@ -3586,7 +3793,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           (gthCertOk(it) ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenAdminCert(" + r + ")'>" + E(t("viewCert")) + "</button>" : "") +
           gthWaBtn("gthShareAdmin(" + r + ")") +
           "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthLinkOpen(" + r + ")'>&#128279; " + E(t(it.linkedMobile ? "aLinkChange" : "aLinkBtn")) + "</button>" +
-          "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthAdminDelete(" + r + ")'>" + E(t("aDelete")) + "</button>" +
+          (GTH_ADMIN_CTX.main ? "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthAdminDelete(" + r + ")'>" + E(t("aDelete")) + "</button>" : "") +
           "<span id='msg_" + r + "' style='font-size:12px; font-weight:600;'></span>" +
         "</div>" +
       "</div>";
@@ -3701,7 +3908,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           "<div class='gth-assign-grid' style='border-top:none; margin-top:0; padding-top:0;'>" +
             "<div><label class='gth-label'>" + E(t("mName")) + "</label><input type='text' id='sname_" + r + "' class='gth-input' value='" + E(st.name) + "'></div>" +
             "<div><label class='gth-label'>" + E(t("mRole")) + "</label><select id='srole_" + r + "' class='gth-select'>" +
-              ["Electrician", "Plumber", "AC Mechanic", "Carpenter"].map(function(x) { return "<option value='" + x + "'" + (st.role === x ? " selected" : "") + ">" + E(roleLabel(x)) + "</option>"; }).join("") + "</select></div>" +
+              gthRolesAllowed().map(function(x) { return "<option value='" + x + "'" + (st.role === x ? " selected" : "") + ">" + E(roleLabel(x)) + "</option>"; }).join("") + "</select></div>" +
             "<div><label class='gth-label'>" + E(t("mMobile")) + "</label><input type='text' id='smobile_" + r + "' class='gth-input' value='" + E(st.mobile) + "'></div>" +
             "<div><label class='gth-label'>" + E(t("mEmail")) + "</label><input type='email' id='semail_" + r + "' class='gth-input' value='" + E(st.email) + "'></div>" +
             "<div><label class='gth-label'>" + E(t("mShift")) + "</label><input type='text' id='sshift_" + r + "' class='gth-input' value='" + E(st.shift) + "'></div>" +
@@ -3870,8 +4077,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
               (m.priority === "Urgent" ? "<span class='ad-pill ur'>" + E(prLabel("Urgent")) + "</span>" : "") +
               "<span>&#10148; " + E(gthMsgTargetLabel(m)) + "</span>" +
               "<span class='ad-pill'>" + E(t("aMsgRead")) + " " + m.read + "/" + m.total + "</span>" +
-              (m.active ? "<button type='button' class='gth-btn gth-btn-sm gth-amber' onclick=\"gthWithdrawMsg('" + E(m.id) + "')\">" + E(t("aMsgWithdraw")) + "</button>" : "<span class='ad-pill'>" + E(t("aMsgWithdrawn")) + "</span>") +
-              "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick=\"gthPurgeMsg('" + E(m.id) + "')\">" + E(t("aMsgPurge")) + "</button>" +
+              (!GTH_ADMIN_CTX.main ? (m.active ? "" : "<span class='ad-pill'>" + E(t("aMsgWithdrawn")) + "</span>") :
+                (m.active ? "<button type='button' class='gth-btn gth-btn-sm gth-amber' onclick=\"gthWithdrawMsg('" + E(m.id) + "')\">" + E(t("aMsgWithdraw")) + "</button>" : "<span class='ad-pill'>" + E(t("aMsgWithdrawn")) + "</span>") +
+                "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick=\"gthPurgeMsg('" + E(m.id) + "')\">" + E(t("aMsgPurge")) + "</button>") +
             "</div></div>";
         }).join("");
       }).catch(function(err) { box.innerHTML = "<div class='gth-alert gth-error'>" + gthEsc(err.message || err) + "</div>"; });
@@ -4030,10 +4238,8 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     gthLoadHomeNotice();
     setInterval(gthLoadHomeNotice, 300000);
     document.addEventListener("visibilitychange", function() { if (document.visibilityState === "visible") gthLoadHomeNotice(); });
-    // WhatsApp wale box ka QR: button ke link se hi banta hai
-    gthLoadQr().then(function() {
-      document.getElementById("gthWaQr").innerHTML = gthQrSvg(document.getElementById("gthWaLink").href);
-    }).catch(function() { document.getElementById("gthWaQr").style.display = "none"; });
+    gthRenderTradeInputs();
+    gthLoadTrades();
 //]]>
   </script>
 </div>

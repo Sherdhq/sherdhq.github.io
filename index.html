@@ -357,7 +357,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;" data-i18n="myHint">Staff and complainants login here.</div>
         <div class="gth-grid" style="margin-bottom: 10px;">
           <div id="gthMyNameBox" style="display: none;"><label class="gth-label" data-i18n="myName">Full Name</label><input type="text" id="gthMyName" class="gth-input" maxlength="60" autocomplete="name" /></div>
-          <div><label class="gth-label" data-i18n="myMobile">Mobile Number</label><input type="tel" id="gthMyMobile" class="gth-input" placeholder="03XXXXXXXXX" autocomplete="tel" /></div>
+          <div><label class="gth-label" data-i18n="myMobile">Mobile Number</label><input type="text" id="gthMyMobile" class="gth-input" placeholder="03XXXXXXXXX" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" /></div>
           <div><label class="gth-label" data-i18n="myPassword">Password</label><input type="password" id="gthMyPw" class="gth-input" autocomplete="current-password" /></div>
         </div>
         <label style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #475569; margin-bottom: 10px;"><input type="checkbox" id="gthMyRemember" checked="checked" /> <span data-i18n="remember">Remember me on this device</span></label>
@@ -413,7 +413,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="ad-btn" data-i18n="sRefresh" onclick="gthLoadAdminData()">Refresh</button>
-            <button type="button" class="ad-btn" data-i18n="aExport" onclick="gthExportCsv()">Export CSV</button>
+            <button type="button" class="ad-btn" id="gthExportBtn" data-i18n="aExport" onclick="gthExportCsv()">Export CSV</button>
             <button type="button" class="ad-btn" data-i18n="aLogout" onclick="gthAdminLogout()">Logout</button>
           </div>
         </div>
@@ -423,6 +423,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           <button type="button" id="adNav_list" data-i18n="aNavList" onclick="gthAdminTab('list')">Complaints</button>
           <button type="button" id="adNav_msgs" data-i18n="aNavMsgs" onclick="gthAdminTab('msgs')">Messages</button>
           <button type="button" id="adNav_staff" data-i18n="aNavStaff" onclick="gthAdminTab('staff')">Staff</button>
+          <button type="button" id="adNav_mats" data-i18n="aNavMats" onclick="gthAdminTab('mats')">Materials</button>
           <button type="button" id="adNav_users" data-i18n="aNavUsers" onclick="gthAdminTab('users')">Accounts</button>
           <button type="button" id="adNav_settings" data-i18n="aNavSet" onclick="gthAdminTab('settings')">Settings</button>
           <button type="button" id="adNav_trades" data-i18n="aNavTrades" onclick="gthAdminTab('trades')">Trades &amp; Admins</button>
@@ -595,6 +596,27 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         </div>
 
         <!-- Settings -->
+        <!-- Material list editor -->
+        <div id="adTab_mats" style="display: none;">
+          <div class="ad-card">
+            <h4 data-i18n="aMatTitle">Material list</h4>
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;" data-i18n="aMatHint">These are the items staff can choose when they request material. You can add, rename or delete items here. Staff see the change the next time they open or refresh the app.</div>
+            <div class="gth-grid" style="margin-bottom: 10px;">
+              <div><label class="gth-label" data-i18n="aMatTrade">Trade</label><select id="gthMatTrade" class="gth-select" onchange="gthMatRender()"></select></div>
+              <div><label class="gth-label" data-i18n="aMatSearch">Search</label><input type="text" id="gthMatSearch" class="gth-input" oninput="gthMatRender()" /></div>
+            </div>
+            <div id="gthMatList"></div>
+            <div style="border-top: 1px dashed #cbd5e1; margin-top: 12px; padding-top: 12px;">
+              <div class="gth-grid" style="margin-bottom: 10px;">
+                <div><label class="gth-label" data-i18n="aMatNewTrade">Add to trade</label><select id="gthMatNewTrade" class="gth-select"></select></div>
+                <div><label class="gth-label" data-i18n="aMatNewItem">New item</label><input type="text" id="gthMatNewItem" class="gth-input" maxlength="60" /></div>
+              </div>
+              <button type="button" class="gth-btn gth-btn-sm" data-i18n="aMatAdd" onclick="gthMatAdd()">Add item</button>
+              <span id="gthMatMsg" style="font-size: 12px; font-weight: 600; margin-inline-start: 8px;"></span>
+            </div>
+          </div>
+        </div>
+
         <!-- Trades & trade admins (main admin only) -->
         <div id="adTab_trades" style="display: none;">
           <div class="ad-card">
@@ -618,8 +640,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
               <input type="hidden" id="gthTaRow" value="" />
               <div class="gth-grid" style="margin-bottom: 10px;">
                 <div><label class="gth-label" data-i18n="aTaName">Name *</label><input type="text" id="gthTaName" class="gth-input" maxlength="60" /></div>
-                <div><label class="gth-label" data-i18n="aTaMobile">Mobile (used to login) *</label><input type="text" id="gthTaMobile" class="gth-input" maxlength="20" placeholder="03XXXXXXXXX" /></div>
-                <div><label class="gth-label" data-i18n="aTaTrade">Trade *</label><select id="gthTaTrade" class="gth-select"></select></div>
+                <div><label class="gth-label" data-i18n="aTaTrade">Trade *</label><select id="gthTaTrade" class="gth-select" onchange="gthTaToggle()"></select></div>
+                <div><label class="gth-label" data-i18n="aTaUser">Username (used to login) *</label><input type="text" id="gthTaUser" class="gth-input" maxlength="30" placeholder="e.g. director" autocapitalize="none" autocomplete="off" /></div>
+                <div id="gthTaMobileBox"><label class="gth-label" data-i18n="aTaMobileOpt">Mobile (optional)</label><input type="text" id="gthTaMobile" class="gth-input" maxlength="20" placeholder="03XXXXXXXXX" /></div>
                 <div><label class="gth-label" data-i18n="aTaPass">Password *</label><input type="password" id="gthTaPass" class="gth-input" autocomplete="new-password" /></div>
               </div>
               <div style="font-size: 11.5px; color: #64748b; margin-bottom: 8px;" id="gthTaPassNote"></div>
@@ -941,7 +964,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["myCreate", "Create account", "اکاؤنٹ بنائیں"],
       ["myHint", "Staff and complainants login here with mobile number and password. New complainants can create an account with full name, mobile number and password to see all their complaints in one place. If you forget the password, ask admin to reset it.", "عملہ اور شکایت کنندہ دونوں یہاں موبائل نمبر اور پاس ورڈ سے لاگ اِن کریں۔ نئے شکایت کنندہ پورا نام، موبائل نمبر اور پاس ورڈ سے اکاؤنٹ بنا کر اپنی تمام شکایات ایک جگہ دیکھ سکتے ہیں۔ پاس ورڈ بھول جائیں تو ایڈمن سے ری سیٹ کروائیں۔"],
       ["myName", "Full Name", "پورا نام"],
-      ["myMobile", "Mobile Number", "موبائل نمبر"],
+      ["myMobile", "Mobile number or username", "موبائل نمبر یا یوزر نیم"],
       ["myPassword", "Password", "پاس ورڈ"],
       ["myWelcome", "Welcome", "خوش آمدید"],
       ["myNone", "No complaints found for this mobile number yet.", "اس موبائل نمبر پر ابھی کوئی شکایت نہیں ملی۔"],
@@ -1102,7 +1125,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["aTrActivate", "Activate", "فعال کریں"],
       ["aTrDeactivate", "Deactivate", "بند کریں"],
       ["aTaTitle", "Trade admins", "ٹریڈ ایڈمن"],
-      ["aTaHint", "A trade admin logs in on the normal Login page with mobile number and password. They see and manage only the complaints, staff, roster and messages of their own trade. You keep full control of everything.", "ٹریڈ ایڈمن عام لاگ اِن صفحے پر موبائل نمبر اور پاس ورڈ سے لاگ اِن کرتا ہے۔ وہ صرف اپنے ٹریڈ کی شکایات، عملہ، روسٹر اور پیغامات دیکھتا اور سنبھالتا ہے۔ آپ کے پاس ہر چیز کا مکمل اختیار برقرار رہتا ہے۔"],
+      ["aTaHint", "A trade admin logs in on the normal Login page with username (or mobile number) and password. They see and manage only the complaints, staff, roster and messages of their own trade. Choose \"Viewer\" as the trade to create a view-only account that can only look at the complaint cards (status and assigned staff) and change nothing. You keep full control of everything.", "ٹریڈ ایڈمن عام لاگ اِن صفحے پر موبائل نمبر اور پاس ورڈ سے لاگ اِن کرتا ہے۔ وہ صرف اپنے ٹریڈ کی شکایات، عملہ، روسٹر اور پیغامات دیکھتا اور سنبھالتا ہے۔ آپ کے پاس ہر چیز کا مکمل اختیار برقرار رہتا ہے۔"],
       ["aTaName", "Name *", "نام *"],
       ["aTaMobile", "Mobile (used to login) *", "موبائل (لاگ اِن کے لیے) *"],
       ["aTaTrade", "Trade *", "ٹریڈ *"],
@@ -1114,6 +1137,27 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["aTaClear", "Clear form", "فارم صاف کریں"],
       ["aTaNone", "No trade admin yet.", "ابھی کوئی ٹریڈ ایڈمن نہیں۔"],
       ["aTaBadge", "Trade admin", "ٹریڈ ایڈمن"],
+      ["aViewerRole", "Viewer (view only)", "صرف دیکھنے والا"],
+      ["aViewerOpt", "\ud83d\udc41 Viewer - can only view complaint cards", "\ud83d\udc41 صرف دیکھنے والا - صرف شکایات کے کارڈ دیکھ سکتا ہے"],
+      ["aViewerBadge", "View only", "صرف دیکھنے کا اکاؤنٹ"],
+      ["aNavMats", "Materials", "سامان"],
+      ["aMatTitle", "Material list", "سامان کی فہرست"],
+      ["aMatHint", "These are the items staff can choose when they request material. You can add, rename or delete items here. Staff see the change the next time they open or refresh the app.", "یہ وہ اشیاء ہیں جو عملہ سامان کی درخواست میں منتخب کرتا ہے۔ یہاں آپ اشیاء شامل، نام تبدیل یا حذف کر سکتے ہیں۔ عملے کو تبدیلی ایپ دوبارہ کھولنے یا ریفریش کرنے پر نظر آتی ہے۔"],
+      ["aMatTrade", "Trade", "ٹریڈ"],
+      ["aMatSearch", "Search", "تلاش"],
+      ["aMatNewTrade", "Add to trade", "ٹریڈ میں شامل کریں"],
+      ["aMatNewItem", "New item", "نئی چیز"],
+      ["aMatAdd", "Add item", "چیز شامل کریں"],
+      ["aMatAdded", "Item added", "چیز شامل ہو گئی"],
+      ["aMatSaved", "Saved", "محفوظ ہو گیا"],
+      ["aMatDeleted", "Item deleted", "چیز حذف ہو گئی"],
+      ["aMatDelAsk", "Delete this item from the list?", "کیا یہ چیز فہرست سے حذف کرنی ہے؟"],
+      ["aMatNone", "No items found.", "کوئی چیز نہیں ملی۔"],
+      ["aTaUser", "Username (used to login) *", "یوزر نیم (لاگ اِن کے لیے) *"],
+      ["aTaMobileOpt", "Mobile (optional)", "موبائل (اختیاری)"],
+      ["myConfirmWork", "Confirm work completed", "کام مکمل ہونے کی تصدیق کریں"],
+      ["myConfirmAsk", "Is the work completed to your satisfaction? Your complaint will be closed and your Work Completion Certificate will be issued.", "کیا کام آپ کی تسلی کے مطابق مکمل ہو گیا ہے؟ آپ کی شکایت بند ہو جائے گی اور آپ کا ورک کمپلیشن سرٹیفکیٹ جاری ہو جائے گا۔"],
+      ["myConfirmOk", "Thank you. The complaint is closed and your Work Completion Certificate is ready.", "شکریہ۔ شکایت بند ہو گئی ہے اور آپ کا ورک کمپلیشن سرٹیفکیٹ تیار ہے۔"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -1154,6 +1198,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function stKey(s) { return "st_" + String(s || "Pending").replace(/ /g, ""); }
     function stLabel(s) { return t(stKey(s)); }
     function roleLabel(r) {
+      if (r === "*VIEWER*") return t("aViewerRole");
       const k = "role_" + String(r || "").replace(/ /g, "");
       return (GTH_I18N[GTH_LANG] && GTH_I18N[GTH_LANG][k]) || GTH_I18N.en[k] || String(r || "");   // naye trade ka naam jaisa likha ho waisa
     }
@@ -1454,14 +1499,14 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       { category: "Carpentry Maintenance", role: "Carpenter" }
     ];
     let GTH_TRD = { trades: [], tadmins: [], roles: [] };
-    let GTH_ADMIN_CTX = { main: true, trade: "", name: "" };
+    let GTH_ADMIN_CTX = { main: true, trade: "", name: "", viewer: false };
     function gthRoles() {
       const out = [];
       GTH_TRADES.concat(GTH_TRD.roles.map(function(r) { return { role: r }; })).forEach(function(x) { if (out.indexOf(x.role) < 0) out.push(x.role); });
       GTH_STAFF_LIST.forEach(function(x) { if (x.role && out.indexOf(x.role) < 0) out.push(x.role); });
       return out;
     }
-    function gthRolesAllowed() { return (!GTH_ADMIN_CTX.main && GTH_ADMIN_CTX.trade) ? [GTH_ADMIN_CTX.trade] : gthRoles(); }
+    function gthRolesAllowed() { return (!GTH_ADMIN_CTX.main && !GTH_ADMIN_CTX.viewer && GTH_ADMIN_CTX.trade) ? [GTH_ADMIN_CTX.trade] : gthRoles(); }
     function gthRoleForCategory(cat) {
       const low = String(cat || "").trim().toLowerCase();
       for (let i = 0; i < GTH_TRADES.length; i++) { if (GTH_TRADES[i].category.toLowerCase() === low) return GTH_TRADES[i].role; }
@@ -1548,11 +1593,12 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       });
     }
 
+    // Material ki list Google Sheet "Materials_List" se aati hai (wahan add / hatao / naam badlo).
+    // Sheet mein kisi trade ki list khali ho tabhi purani built-in list istemal hoti hai.
     function gthMergeMaterials(map) {
       if (!map) return;
       Object.keys(map).forEach(function(role) {
-        if (!GTH_MATERIALS[role]) return;
-        (map[role] || []).forEach(function(name) { if (!gthHas(GTH_MATERIALS[role], name)) GTH_MATERIALS[role].push(name); });
+        if ((map[role] || []).length) GTH_MATERIALS[role] = map[role].slice();
       });
     }
 
@@ -2755,6 +2801,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         "</div>" +
         gthPhotoHtml(it) +
         "<div style='margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;'>" +
+          (it.status === "Work Completed" ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthMyConfirmWork(" + idx + ")'>&#9989; " + gthEsc(t("myConfirmWork")) + "</button>" : "") +
           (it.status === "Material Required" ? "<button type='button' class='gth-btn gth-btn-sm gth-amber' onclick='gthMyMatReady(" + idx + ")'>" + gthEsc(t("myMatReady")) + "</button>" : "") +
           (it.certificateNo ? "<button type='button' class='gth-btn gth-btn-sm gth-green' onclick='gthOpenCert(" + idx + ", GTH_USER.items)'>" + gthEsc(t("viewCert")) + "</button>" : "") +
           gthWaBtn("gthShareObj(GTH_USER.items[" + idx + "])") +
@@ -2763,6 +2810,17 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     // End user: mangwaya gaya saman mil gaya -> technician ko notification jati hai
+    // End user: kaam ki tasdeeq -> shikayat band + Work Completion Certificate jari
+    function gthMyConfirmWork(idx) {
+      const it = GTH_USER.items[idx];
+      if (!it || !confirm(t("myConfirmAsk"))) return;
+      gthCall("userConfirmWork", { mobile: GTH_USER.mobile, password: GTH_USER.pw, trackingId: it.trackingId }).then(function(res) {
+        if (!res || res.error || res.success === false) { alert(t("err") + ": " + ((res && (res.error || res.message)) || "")); return; }
+        gthMyReload(true);
+        alert(t("myConfirmOk"));
+      }).catch(function(err) { alert(err.message || String(err)); });
+    }
+
     function gthMyMatReady(idx) {
       const it = GTH_USER.items[idx];
       if (!it || !confirm(t("myMatReadyAsk") + "\n\n" + (it.materials || ""))) return;
@@ -2961,6 +3019,59 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       }
     }
 
+    // ----- Material list editor (admin: sab trades; trade admin: sirf apna trade) -----
+    let GTH_MAT = { items: [], roles: [] };
+    function gthMatOpen() {
+      gthCall("adminMaterials", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
+        if (!res || res.error || res.success === false) { gthToast((res && (res.error || res.message)) || t("err")); return; }
+        GTH_MAT = { items: res.items || [], roles: res.roles || [] };
+        gthMatRender();
+      }).catch(function(err) { gthToast(err.message || String(err)); });
+    }
+    function gthMatRender() {
+      const E = gthEsc;
+      const fsel = document.getElementById("gthMatTrade"), nsel = document.getElementById("gthMatNewTrade");
+      const fcur = fsel.value || "ALL", ncur = nsel.value;
+      fsel.innerHTML = "<option value='ALL'>" + E(t("aAllRoles")) + "</option>" + GTH_MAT.roles.map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+      nsel.innerHTML = GTH_MAT.roles.map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+      fsel.value = GTH_MAT.roles.indexOf(fcur) > -1 || fcur === "ALL" ? fcur : "ALL";
+      if (ncur && GTH_MAT.roles.indexOf(ncur) > -1) nsel.value = ncur;
+      else if (fsel.value !== "ALL") nsel.value = fsel.value;
+      const q = (document.getElementById("gthMatSearch").value || "").trim().toLowerCase();
+      const list = GTH_MAT.items.filter(function(m) { return (fsel.value === "ALL" || m.trade === fsel.value) && (!q || m.item.toLowerCase().indexOf(q) > -1); });
+      let h = "<div style='font-size:12px; color:#64748b; margin-bottom:6px;'>" + list.length + " / " + GTH_MAT.items.length + "</div>", last = "";
+      list.forEach(function(m) {
+        if (m.trade !== last) { last = m.trade; h += "<div style='font-weight:800; margin:10px 0 4px; color:#0c4a6e;'>" + E(roleLabel(m.trade)) + "</div>"; }
+        h += "<div style='display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;'>" +
+          "<input type='text' class='gth-input' style='flex:1; min-width:160px; margin:0;' maxlength='60' id='gthMatIn_" + m.rowIndex + "' value='" + E(m.item) + "' />" +
+          "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthMatRename(" + m.rowIndex + ")'>" + E(t("sSave")) + "</button>" +
+          "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthMatDelete(" + m.rowIndex + ")'>" + E(t("aDelete")) + "</button></div>";
+      });
+      document.getElementById("gthMatList").innerHTML = list.length ? h : h + "<div style='font-size:12.5px; color:#64748b;'>" + E(t("aMatNone")) + "</div>";
+    }
+    function gthMatCall(payload, okMsg) {
+      const msg = document.getElementById("gthMatMsg");
+      msg.style.color = "#475569"; msg.textContent = "...";
+      payload.pin = GTH_ADMIN_PIN_IN_MEMORY;
+      gthCall("adminSaveMaterial", payload).then(function(res) {
+        if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
+        msg.style.color = "#047857"; msg.textContent = okMsg;
+        GTH_MAT.items = res.items || [];
+        gthMatRender();
+      }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
+    }
+    function gthMatRename(row) { gthMatCall({ op: "rename", rowIndex: row, item: document.getElementById("gthMatIn_" + row).value.trim() }, t("aMatSaved")); }
+    function gthMatDelete(row) {
+      const m = GTH_MAT.items.filter(function(x) { return x.rowIndex === row; })[0];
+      if (!m || !confirm(t("aMatDelAsk") + "\n\n" + m.item + " (" + roleLabel(m.trade) + ")")) return;
+      gthMatCall({ op: "delete", rowIndex: row }, t("aMatDeleted"));
+    }
+    function gthMatAdd() {
+      const inp = document.getElementById("gthMatNewItem");
+      gthMatCall({ op: "add", trade: document.getElementById("gthMatNewTrade").value, item: inp.value.trim() }, t("aMatAdded"));
+      inp.value = "";
+    }
+
     // ----- Trades & Admins tab (sirf main admin) -----
     function gthTradesOpen() {
       gthCall("adminTradesData", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
@@ -2981,13 +3092,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       }).join("");
       document.getElementById("gthTrRoleList").innerHTML = GTH_TRD.roles.map(function(r) { return "<option value='" + E(r) + "'>"; }).join("");
       const sel = document.getElementById("gthTaTrade"), cur = sel.value;
-      sel.innerHTML = GTH_TRD.roles.map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+      sel.innerHTML = GTH_TRD.roles.map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("") +
+        "<option value='*VIEWER*'>" + E(t("aViewerOpt")) + "</option>";
       if (cur) sel.value = cur;
+      gthTaToggle();
       const tl = document.getElementById("gthTadminList");
       tl.innerHTML = GTH_TRD.tadmins.length ? GTH_TRD.tadmins.map(function(a) {
         const on = String(a.status).toLowerCase() !== "inactive";
         return "<div style='display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding:8px 0;'>" +
-          "<div><b>" + E(a.name) + "</b> <span style='color:#64748b; font-size:12px;'>(" + E(a.mobile) + ")</span><div style='font-size:12px; color:#0c4a6e;'>" + E(roleLabel(a.trade)) + "</div></div>" +
+          "<div><b>" + E(a.name) + "</b> <span style='color:#64748b; font-size:12px;'>(" + E([a.username ? "@" + a.username : "", a.mobile || ""].filter(Boolean).join(" \u00b7 ")) + ")</span><div style='font-size:12px; color:#0c4a6e;'>" + E(roleLabel(a.trade)) + "</div></div>" +
           "<div style='display:flex; gap:6px; align-items:center; flex-wrap:wrap;'><span class='ad-pill'>" + E(t(on ? "aTrActive" : "aTrInactive")) + "</span>" +
           "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthTadminEdit(" + a.rowIndex + ")'>" + E(t("aTaEdit")) + "</button>" +
           "<button type='button' class='gth-btn gth-btn-sm " + (on ? "gth-grey" : "gth-green") + "' onclick='gthTadminStatus(" + a.rowIndex + ",\"" + (on ? "Inactive" : "Active") + "\")'>" + E(t(on ? "aTrDeactivate" : "aTrActivate")) + "</button></div></div>";
@@ -3010,8 +3123,15 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         gthTradesOpen(); gthLoadTrades();
       }).catch(function(err) { gthToast(err.message || String(err)); });
     }
+    // Viewer ke liye mobile nahi: sirf naam, username, password
+    function gthTaToggle() {
+      const viewer = document.getElementById("gthTaTrade").value === "*VIEWER*";
+      document.getElementById("gthTaMobileBox").style.display = viewer ? "none" : "";
+      if (viewer) document.getElementById("gthTaMobile").value = "";
+    }
     function gthTadminClear() {
-      ["gthTaRow", "gthTaName", "gthTaMobile", "gthTaPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+      ["gthTaRow", "gthTaName", "gthTaMobile", "gthTaUser", "gthTaPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+      gthTaToggle();
       document.getElementById("gthTaPassNote").textContent = "";
       document.getElementById("gthTaMsg").textContent = "";
     }
@@ -3020,8 +3140,10 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       if (!a) return;
       document.getElementById("gthTaRow").value = a.rowIndex;
       document.getElementById("gthTaName").value = a.name;
-      document.getElementById("gthTaMobile").value = a.mobile;
+      document.getElementById("gthTaMobile").value = a.mobile || "";
+      document.getElementById("gthTaUser").value = a.username || "";
       document.getElementById("gthTaTrade").value = a.trade;
+      gthTaToggle();
       document.getElementById("gthTaPass").value = "";
       document.getElementById("gthTaPassNote").textContent = t("aTaPassKeep");
       document.getElementById("gthTaName").focus();
@@ -3031,6 +3153,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       msg.style.color = "#475569"; msg.textContent = "...";
       const p = Object.assign({ pin: GTH_ADMIN_PIN_IN_MEMORY, rowIndex: document.getElementById("gthTaRow").value || 0,
         name: document.getElementById("gthTaName").value.trim(), mobile: document.getElementById("gthTaMobile").value.trim(),
+        username: document.getElementById("gthTaUser").value.trim(),
         trade: document.getElementById("gthTaTrade").value, password: document.getElementById("gthTaPass").value }, over || {});
       gthCall("adminSaveTradeAdmin", p).then(function(res) {
         if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
@@ -3041,7 +3164,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function gthTadminStatus(row, status) {
       const a = GTH_TRD.tadmins.filter(function(x) { return x.rowIndex === row; })[0];
       if (!a) return;
-      gthSaveTadmin({ rowIndex: a.rowIndex, name: a.name, mobile: a.mobile, trade: a.trade, password: "", status: status });
+      gthSaveTadmin({ rowIndex: a.rowIndex, name: a.name, mobile: a.mobile || "", username: a.username || "", trade: a.trade, password: "", status: status });
     }
 
     // ----- shikayat ko registered account se jodna (admin) -----
@@ -3459,8 +3582,12 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthApplyAdminCtx() {
-      const main = GTH_ADMIN_CTX.main;
+      const main = GTH_ADMIN_CTX.main, viewer = GTH_ADMIN_CTX.viewer;
       ["users", "settings", "trades"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = main ? "" : "none"; });
+      // View-only admin: sirf "Complaints" tab (shikayat ke card), kuch badal nahi sakta
+      ["dash", "msgs", "staff", "mats"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = viewer ? "none" : ""; });
+      if (viewer) GTH_AD.tab = "list";
+      { const ex = document.getElementById("gthExportBtn"); if (ex) ex.style.display = viewer ? "none" : ""; }   // viewer ke liye CSV download band
       const sel = document.getElementById("gthMsgTarget");
       if (sel) {
         Array.prototype.forEach.call(sel.options, function(o) {
@@ -3477,7 +3604,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function gthAdminEnter() {
       return gthCall("adminWho", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(w) {
         if (!w || w.error || !w.success) throw new Error((w && w.error) || t("err"));
-        GTH_ADMIN_CTX = { main: !!w.main, trade: w.trade || "", name: w.name || "" };
+        GTH_ADMIN_CTX = { main: !!w.main, trade: w.trade || "", name: w.name || "", viewer: !!w.viewer };
         gthApplyAdminCtx();
         return gthCall("getAllComplaintsForAdmin", { pin: GTH_ADMIN_PIN_IN_MEMORY });
       }).then(function(res) {
@@ -3490,9 +3617,10 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         document.getElementById("gthAdminDashboard").style.display = "block";
         gthAdminTab(GTH_AD.tab || "dash");
         gthAdminStartPoll();
+        gthTabLabel();
+        if (GTH_ADMIN_CTX.viewer) return;   // view-only: na phone register, na staff / users ki list
         gthDeviceReg({ kind: "admin", pin: GTH_ADMIN_PIN_IN_MEMORY });
         gthLoadStaffList();
-        gthTabLabel();
         gthFetchUsers(function() { try { gthRenderAdminList(); } catch (e) {} });
       });
     }
@@ -3508,7 +3636,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthAdminLogout() {
-      GTH_ADMIN_CTX = { main: true, trade: "", name: "" };
+      GTH_ADMIN_CTX = { main: true, trade: "", name: "", viewer: false };
       GTH_ROSTER.ad = null; { const r = document.getElementById("gthAdRoster"); if (r) r.innerHTML = ""; }
       gthDeviceUnreg();
       GTH_ADMIN_PIN_IN_MEMORY = "";
@@ -3549,12 +3677,13 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
 
     function gthAdminTab(tab) {
       GTH_AD.tab = tab;
-      ["dash", "list", "msgs", "staff", "users", "settings", "trades"].forEach(function(k) {
+      ["dash", "list", "msgs", "staff", "mats", "users", "settings", "trades"].forEach(function(k) {
         document.getElementById("adTab_" + k).style.display = k === tab ? "block" : "none";
         document.getElementById("adNav_" + k).className = k === tab ? "on" : "";
       });
-      document.getElementById("gthAdSub").textContent = gthTodayStr() + (GTH_ADMIN_CTX.main ? "" : " \u00b7 " + t("aTaBadge") + ": " + roleLabel(GTH_ADMIN_CTX.trade));
+      document.getElementById("gthAdSub").textContent = gthTodayStr() + (GTH_ADMIN_CTX.main ? "" : (GTH_ADMIN_CTX.viewer ? " \u00b7 " + t("aViewerBadge") : " \u00b7 " + t("aTaBadge") + ": " + roleLabel(GTH_ADMIN_CTX.trade)));
       if (tab === "trades") gthTradesOpen();
+      if (tab === "mats") gthMatOpen();
       if (tab === "dash" || tab === "list") gthRenderAdminList();
       if (tab === "msgs") gthMsgOpen();
       if (tab === "staff") gthLoadStaffMgmt();
@@ -3750,7 +3879,29 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       });
     }
 
+    // View-only admin ka card: sirf dekhna (kaun si shikayat, kis halat mein, kisko assign hui). Koi button nahi.
+    function gthAdCardView(it) {
+      const E = gthEsc, pri = it.priority || "Normal", closed = it.status === "Resolved";
+      return "<div class='ad-cmp p-" + E(pri) + (closed ? " done" : "") + "'>" +
+        "<div style='display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:flex-start;'>" +
+          "<div><b style='font-size:14px;'>" + E(it.trackingId) + "</b> <span class='ad-pill " + (pri === "Emergency" ? "em" : pri === "Urgent" ? "ur" : "") + "'>" + E(prLabel(pri)) + "</span>" +
+          "<div style='font-size:13px; font-weight:700; margin-top:2px;'>" + E(it.department) + "</div></div>" + gthBadge(it.status) +
+        "</div>" +
+        "<div class='gth-line' style='margin-top:6px;'>" +
+          "<div><b>" + E(t("lWork")) + ":</b> " + E(it.category) + " - " + E(it.issue) + "</div>" +
+          (gthExtractAddDetails(it) ? "<div><b>" + E(t("sDetails")) + ":</b> " + E(gthExtractAddDetails(it)) + "</div>" : "") +
+          "<div><b>" + E(t("sComplainant")) + ":</b> " + E(it.name) + " | " + E(it.dateTime) + "</div>" +
+          "<div><b>" + E(t("lAssigned")) + ":</b> " + E(it.assignedStaff || t("lNotAssigned")) + (it.assignedRole ? " (" + E(roleLabel(it.assignedRole)) + ")" : "") + "</div>" +
+          (it.materials ? "<div style='color:#991b1b;'><b>" + E(t("aMaterials")) + ":</b> " + E(it.materials) + "</div>" : "") +
+          (it.staffNotes ? "<div><b>" + E(t("aStaffNotes")) + ":</b> " + E(it.staffNotes) + "</div>" : "") +
+          (it.remarks ? "<div><b>" + E(t("lRemarks")) + ":</b> " + E(it.remarks) + "</div>" : "") +
+          (it.workDoneOn ? "<div><b>" + E(t("aWorkDoneOn")) + ":</b> " + E(it.workDoneOn) + "</div>" : "") +
+          (it.completionDate ? "<div><b>" + E(t("aClosedOn")) + ":</b> " + E(it.completionDate) + "</div>" : "") +
+        "</div></div>";
+    }
+
     function gthAdCard(it) {
+      if (GTH_ADMIN_CTX.viewer) return gthAdCardView(it);
       const E = gthEsc, r = it.rowIndex, role = gthRoleForItem(it), closed = it.status === "Resolved";
       const pri = it.priority || "Normal";
       let statusOpts = "";
@@ -3828,6 +3979,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     }
 
     function gthExportCsv() {
+      if (GTH_ADMIN_CTX.viewer) return;
       const list = GTH_AD.tab === "list" ? gthAdFiltered() : GTH_ADMIN_ITEMS;
       const head = ["Tracking ID", "Date & Time", "Complainant", "Mobile", "Department", "Category", "Issue", "Details", "Priority", "Status", "Assigned Staff", "Trade", "Work Done On", "Closed On", "Materials", "Staff Notes", "Admin Remarks", "Work Photo"];
       function q(v) { return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"'; }

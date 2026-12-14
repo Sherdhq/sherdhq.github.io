@@ -3009,7 +3009,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function gthLoadRoster(kind, force) {
       const now = Date.now();
       if (kind === "ad") {
-        if (!GTH_ADMIN_PIN_IN_MEMORY || (!force && GTH_ROSTER.ad && now - GTH_ROSTER.adAt < 300000)) return;
+        if (!GTH_ADMIN_PIN_IN_MEMORY || GTH_ADMIN_CTX.viewer || (!force && GTH_ROSTER.ad && now - GTH_ROSTER.adAt < 300000)) return;
         GTH_ROSTER.adAt = now;
         gthCall("dutyRoster", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) { if (res && res.shifts) { GTH_ROSTER.ad = res; gthRenderRosters(); } }).catch(function() {});
       } else {
@@ -3584,9 +3584,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
     function gthApplyAdminCtx() {
       const main = GTH_ADMIN_CTX.main, viewer = GTH_ADMIN_CTX.viewer;
       ["users", "settings", "trades"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = main ? "" : "none"; });
-      // View-only admin: sirf "Complaints" tab (shikayat ke card), kuch badal nahi sakta
-      ["dash", "msgs", "staff", "mats"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = viewer ? "none" : ""; });
-      if (viewer) GTH_AD.tab = "list";
+      // View-only admin: sirf "Dashboard" (ginti ke card, charts) aur "Complaints" (shikayat ke card); kuch badal nahi sakta
+      ["msgs", "staff", "mats"].forEach(function(k) { const b = document.getElementById("adNav_" + k); if (b) b.style.display = viewer ? "none" : ""; });
+      if (viewer) GTH_AD.tab = "dash";
       { const ex = document.getElementById("gthExportBtn"); if (ex) ex.style.display = viewer ? "none" : ""; }   // viewer ke liye CSV download band
       const sel = document.getElementById("gthMsgTarget");
       if (sel) {

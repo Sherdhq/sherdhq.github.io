@@ -602,8 +602,8 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
             <h4 data-i18n="aMatTitle">Material list</h4>
             <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;" data-i18n="aMatHint">These are the items staff can choose when they request material. You can add, rename or delete items here. Staff see the change the next time they open or refresh the app.</div>
             <div class="gth-grid" style="margin-bottom: 10px;">
-              <div><label class="gth-label" data-i18n="aMatTrade">Trade</label><select id="gthMatTrade" class="gth-select" onchange="gthMatRender()"></select></div>
-              <div><label class="gth-label" data-i18n="aMatSearch">Search</label><input type="text" id="gthMatSearch" class="gth-input" oninput="gthMatRender()" /></div>
+              <div><label class="gth-label" data-i18n="aMatTrade">Trade</label><select id="gthMatTrade" class="gth-select" onchange="gthAdMatRender()"></select></div>
+              <div><label class="gth-label" data-i18n="aMatSearch">Search</label><input type="text" id="gthMatSearch" class="gth-input" oninput="gthAdMatRender()" /></div>
             </div>
             <div id="gthMatList"></div>
             <div style="border-top: 1px dashed #cbd5e1; margin-top: 12px; padding-top: 12px;">
@@ -611,7 +611,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
                 <div><label class="gth-label" data-i18n="aMatNewTrade">Add to trade</label><select id="gthMatNewTrade" class="gth-select"></select></div>
                 <div><label class="gth-label" data-i18n="aMatNewItem">New item</label><input type="text" id="gthMatNewItem" class="gth-input" maxlength="60" /></div>
               </div>
-              <button type="button" class="gth-btn gth-btn-sm" data-i18n="aMatAdd" onclick="gthMatAdd()">Add item</button>
+              <button type="button" class="gth-btn gth-btn-sm" data-i18n="aMatAdd" onclick="gthAdMatAdd()">Add item</button>
               <span id="gthMatMsg" style="font-size: 12px; font-weight: 600; margin-inline-start: 8px;"></span>
             </div>
           </div>
@@ -3021,14 +3021,14 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
 
     // ----- Material list editor (admin: sab trades; trade admin: sirf apna trade) -----
     let GTH_MAT = { items: [], roles: [] };
-    function gthMatOpen() {
+    function gthAdMatOpen() {
       gthCall("adminMaterials", { pin: GTH_ADMIN_PIN_IN_MEMORY }).then(function(res) {
         if (!res || res.error || res.success === false) { gthToast((res && (res.error || res.message)) || t("err")); return; }
         GTH_MAT = { items: res.items || [], roles: res.roles || [] };
-        gthMatRender();
+        gthAdMatRender();
       }).catch(function(err) { gthToast(err.message || String(err)); });
     }
-    function gthMatRender() {
+    function gthAdMatRender() {
       const E = gthEsc;
       const fsel = document.getElementById("gthMatTrade"), nsel = document.getElementById("gthMatNewTrade");
       const fcur = fsel.value || "ALL", ncur = nsel.value;
@@ -3044,12 +3044,12 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         if (m.trade !== last) { last = m.trade; h += "<div style='font-weight:800; margin:10px 0 4px; color:#0c4a6e;'>" + E(roleLabel(m.trade)) + "</div>"; }
         h += "<div style='display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;'>" +
           "<input type='text' class='gth-input' style='flex:1; min-width:160px; margin:0;' maxlength='60' id='gthMatIn_" + m.rowIndex + "' value='" + E(m.item) + "' />" +
-          "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthMatRename(" + m.rowIndex + ")'>" + E(t("sSave")) + "</button>" +
-          "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthMatDelete(" + m.rowIndex + ")'>" + E(t("aDelete")) + "</button></div>";
+          "<button type='button' class='gth-btn gth-btn-sm gth-teal' onclick='gthAdMatRename(" + m.rowIndex + ")'>" + E(t("sSave")) + "</button>" +
+          "<button type='button' class='gth-btn gth-btn-sm gth-red' onclick='gthAdMatDelete(" + m.rowIndex + ")'>" + E(t("aDelete")) + "</button></div>";
       });
       document.getElementById("gthMatList").innerHTML = list.length ? h : h + "<div style='font-size:12.5px; color:#64748b;'>" + E(t("aMatNone")) + "</div>";
     }
-    function gthMatCall(payload, okMsg) {
+    function gthAdMatCall(payload, okMsg) {
       const msg = document.getElementById("gthMatMsg");
       msg.style.color = "#475569"; msg.textContent = "...";
       payload.pin = GTH_ADMIN_PIN_IN_MEMORY;
@@ -3057,18 +3057,18 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         if (!res || res.error || res.success === false) { msg.style.color = "#b91c1c"; msg.textContent = (res && (res.error || res.message)) || t("err"); return; }
         msg.style.color = "#047857"; msg.textContent = okMsg;
         GTH_MAT.items = res.items || [];
-        gthMatRender();
+        gthAdMatRender();
       }).catch(function(err) { msg.style.color = "#b91c1c"; msg.textContent = err.message || String(err); });
     }
-    function gthMatRename(row) { gthMatCall({ op: "rename", rowIndex: row, item: document.getElementById("gthMatIn_" + row).value.trim() }, t("aMatSaved")); }
-    function gthMatDelete(row) {
+    function gthAdMatRename(row) { gthAdMatCall({ op: "rename", rowIndex: row, item: document.getElementById("gthMatIn_" + row).value.trim() }, t("aMatSaved")); }
+    function gthAdMatDelete(row) {
       const m = GTH_MAT.items.filter(function(x) { return x.rowIndex === row; })[0];
       if (!m || !confirm(t("aMatDelAsk") + "\n\n" + m.item + " (" + roleLabel(m.trade) + ")")) return;
-      gthMatCall({ op: "delete", rowIndex: row }, t("aMatDeleted"));
+      gthAdMatCall({ op: "delete", rowIndex: row }, t("aMatDeleted"));
     }
-    function gthMatAdd() {
+    function gthAdMatAdd() {
       const inp = document.getElementById("gthMatNewItem");
-      gthMatCall({ op: "add", trade: document.getElementById("gthMatNewTrade").value, item: inp.value.trim() }, t("aMatAdded"));
+      gthAdMatCall({ op: "add", trade: document.getElementById("gthMatNewTrade").value, item: inp.value.trim() }, t("aMatAdded"));
       inp.value = "";
     }
 
@@ -3683,7 +3683,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       });
       document.getElementById("gthAdSub").textContent = gthTodayStr() + (GTH_ADMIN_CTX.main ? "" : (GTH_ADMIN_CTX.viewer ? " \u00b7 " + t("aViewerBadge") : " \u00b7 " + t("aTaBadge") + ": " + roleLabel(GTH_ADMIN_CTX.trade)));
       if (tab === "trades") gthTradesOpen();
-      if (tab === "mats") gthMatOpen();
+      if (tab === "mats") gthAdMatOpen();
       if (tab === "dash" || tab === "list") gthRenderAdminList();
       if (tab === "msgs") gthMsgOpen();
       if (tab === "staff") gthLoadStaffMgmt();

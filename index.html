@@ -465,8 +465,13 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
             <select id="gthAdminFilterDate" class="gth-select" onchange="gthAdFilterChanged()">
               <option value="ALL" data-i18n="aAllDates">All dates</option>
               <option value="TODAY" data-i18n="aToday">Today only</option>
+              <option value="YESTERDAY" data-i18n="aYesterday">Yesterday</option>
+              <option value="D7" data-i18n="aLast7">Last 7 days</option>
+              <option value="D30" data-i18n="aLast30">Last 30 days</option>
+              <option value="MONTH" data-i18n="aThisMonth">This month</option>
             </select>
           </div>
+          <div style="margin: 4px 0 10px;"><button type="button" class="gth-btn gth-btn-sm gth-teal" data-i18n="aRptBtn" onclick="gthRptOpen()">&#128196; Report / Print (PDF)</button></div>
           <div id="gthAdminChips" class="gth-chips"></div>
           <div id="gthAdCount" style="font-size: 12px; color: #64748b; margin-bottom: 8px;"></div>
           <div id="gthAdminComplaintsList"></div>
@@ -728,6 +733,35 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
           </div>
         </div>
       </div>
+    </div>
+    <div id="gthRptOverlay" style="display: none; position: fixed; inset: 0; background: #f1f5f9; z-index: 100001; overflow: auto;">
+      <div style="position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <b style="font-size: 16px;" data-i18n="aRptTitle">Complaint Report</b>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aRptClose" onclick="gthRptClose()">Close</button>
+        </div>
+        <div class="gth-grid" style="margin-bottom: 8px;">
+          <div><label class="gth-label" data-i18n="aMatTrade">Trade</label><select id="gthRptTrade" class="gth-select" onchange="gthRptRender()"></select></div>
+          <div><label class="gth-label" data-i18n="aRptStatus">Status</label><select id="gthRptStatus" class="gth-select" onchange="gthRptRender()"></select></div>
+          <div><label class="gth-label" data-i18n="aRptFrom">From date</label><input type="date" id="gthRptFrom" class="gth-input" onchange="gthRptRender()" /></div>
+          <div><label class="gth-label" data-i18n="aRptTo">To date</label><input type="date" id="gthRptTo" class="gth-input" onchange="gthRptRender()" /></div>
+          <div><label class="gth-label" data-i18n="aRptPaper">Paper</label>
+            <select id="gthRptPaper" class="gth-select" onchange="gthRptRender()"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select></div>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <span style="font-size: 12px; color: #64748b;" data-i18n="aRptQuick">Quick:</span>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aToday" onclick="gthRptQuick('TODAY')">Today only</button>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aYesterday" onclick="gthRptQuick('YESTERDAY')">Yesterday</button>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aLast7" onclick="gthRptQuick('D7')">Last 7 days</button>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aThisMonth" onclick="gthRptQuick('MONTH')">This month</button>
+          <button type="button" class="gth-btn gth-btn-sm gth-grey" data-i18n="aAllDates" onclick="gthRptQuick('ALL')">All dates</button>
+          <span id="gthRptCount" style="font-size: 12.5px; font-weight: 700; color: #0c4a6e; margin-inline-start: 8px;"></span>
+          <span style="flex: 1;"></span>
+          <button type="button" class="gth-btn gth-btn-sm gth-green" data-i18n="aRptPrint" onclick="gthRptPrint()">&#128424; Print / Save as PDF</button>
+          <button type="button" id="gthRptCsvBtn" class="gth-btn gth-btn-sm" data-i18n="aRptCsv" onclick="gthRptCsv()">Download CSV</button>
+        </div>
+      </div>
+      <div id="gthRptPreview" style="padding: 12px; overflow: auto;"></div>
     </div>
     <div id="gthLinkOverlay" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100000; padding: 14px; overflow: auto;">
       <div style="max-width: 520px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 16px;">
@@ -1158,6 +1192,21 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       ["myConfirmWork", "Confirm work completed", "کام مکمل ہونے کی تصدیق کریں"],
       ["myConfirmAsk", "Is the work completed to your satisfaction? Your complaint will be closed and your Work Completion Certificate will be issued.", "کیا کام آپ کی تسلی کے مطابق مکمل ہو گیا ہے؟ آپ کی شکایت بند ہو جائے گی اور آپ کا ورک کمپلیشن سرٹیفکیٹ جاری ہو جائے گا۔"],
       ["myConfirmOk", "Thank you. The complaint is closed and your Work Completion Certificate is ready.", "شکریہ۔ شکایت بند ہو گئی ہے اور آپ کا ورک کمپلیشن سرٹیفکیٹ تیار ہے۔"],
+      ["aYesterday", "Yesterday", "کل"],
+      ["aLast7", "Last 7 days", "پچھلے 7 دن"],
+      ["aLast30", "Last 30 days", "پچھلے 30 دن"],
+      ["aThisMonth", "This month", "اس مہینے"],
+      ["aRptBtn", "\ud83d\udcc4 Report / Print (PDF)", "\ud83d\udcc4 رپورٹ / پرنٹ (PDF)"],
+      ["aRptTitle", "Complaint Report", "شکایات کی رپورٹ"],
+      ["aRptClose", "Close", "بند کریں"],
+      ["aRptStatus", "Status", "حالت"],
+      ["aRptFrom", "From date", "شروع کی تاریخ"],
+      ["aRptTo", "To date", "آخری تاریخ"],
+      ["aRptPaper", "Paper", "کاغذ"],
+      ["aRptQuick", "Quick:", "جلدی انتخاب:"],
+      ["aRptPrint", "\ud83d\udda8 Print / Save as PDF", "\ud83d\udda8 پرنٹ / PDF محفوظ کریں"],
+      ["aRptCsv", "Download CSV", "CSV ڈاؤن لوڈ"],
+      ["aRptCount", "complaints", "شکایات"],
       ["aMsgTo", "Send to", "کس کو بھیجنا ہے"],
       ["aMsgAll", "All staff", "تمام عملہ"],
       ["aMsgTrade", "Selected trades", "منتخب ٹریڈز"],
@@ -3870,13 +3919,137 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
         if (stF !== "ALL" && it.status !== stF) return false;
         if (rlF !== "ALL" && gthRoleForItem(it) !== rlF) return false;
         if (prF !== "ALL" && it.priority !== prF) return false;
-        if (dtF === "TODAY" && String(it.dateTime).indexOf(today) !== 0) return false;
+        if (dtF !== "ALL" && !gthInRange(it.dateTime, gthRangeFor(dtF))) return false;
         if (q) {
           const hay = (it.trackingId + " " + it.name + " " + it.mobile + " " + it.department + " " + it.category + " " + it.issue + " " + it.details + " " + it.assignedStaff).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
       });
+    }
+
+    // ----- Tareekh ke hisab se range (list filter aur report dono) -----
+    function gthRangeFor(code) {
+      const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), DAY = 86400000;
+      const endToday = new Date(d0.getTime() + DAY - 1);
+      if (code === "TODAY") return [d0, endToday];
+      if (code === "YESTERDAY") return [new Date(d0.getTime() - DAY), new Date(d0.getTime() - 1)];
+      if (code === "D7") return [new Date(d0.getTime() - 6 * DAY), endToday];
+      if (code === "D30") return [new Date(d0.getTime() - 29 * DAY), endToday];
+      if (code === "MONTH") return [new Date(now.getFullYear(), now.getMonth(), 1), endToday];
+      return null;
+    }
+    function gthInRange(dtStr, range) {
+      if (!range) return true;
+      const d = gthParseDt(dtStr);
+      return !!d && d >= range[0] && d <= range[1];
+    }
+
+    // ----- Report / Print (A4): trade, tareekh aur status ke hisab se saari shikayatein -----
+    const GTH_RPT_STATUSES = ["Pending", "Assigned", "In Progress", "Material Required", "Work Completed", "Resolved"];
+    function gthRptInput(id) { return document.getElementById(id).value; }
+    function gthRptFilterRange() {
+      const f = gthRptInput("gthRptFrom"), to = gthRptInput("gthRptTo");
+      const a = f ? new Date(f + "T00:00:00") : null, b = to ? new Date(to + "T23:59:59") : null;
+      return { from: a, to: b };
+    }
+    function gthRptList() {
+      const trade = gthRptInput("gthRptTrade"), st = gthRptInput("gthRptStatus"), r = gthRptFilterRange();
+      return GTH_ADMIN_ITEMS.filter(function(it) {
+        if (trade !== "ALL" && gthRoleForItem(it) !== trade) return false;
+        if (st !== "ALL" && it.status !== st) return false;
+        if (r.from || r.to) {
+          const d = gthParseDt(it.dateTime);
+          if (!d || (r.from && d < r.from) || (r.to && d > r.to)) return false;
+        }
+        return true;
+      }).slice().sort(function(x, y) { return (gthParseDt(x.dateTime) || 0) - (gthParseDt(y.dateTime) || 0); });
+    }
+    function gthRptOpen() {
+      const E = gthEsc;
+      document.getElementById("gthRptTrade").innerHTML = "<option value='ALL'>" + E(t("aAllRoles")) + "</option>" + gthRolesAllowed().map(function(r) { return "<option value='" + E(r) + "'>" + E(roleLabel(r)) + "</option>"; }).join("");
+      document.getElementById("gthRptStatus").innerHTML = "<option value='ALL'>" + E(t("aAllStatus")) + "</option>" + GTH_RPT_STATUSES.map(function(x) { return "<option value='" + E(x) + "'>" + E(stLabel(x)) + "</option>"; }).join("");
+      // list ke filter ko shuru ki qeemat banao
+      const rl = document.getElementById("gthAdminFilterRole").value, sf = document.getElementById("gthAdminFilterStatus").value;
+      if (rl !== "ALL") document.getElementById("gthRptTrade").value = rl;
+      if (GTH_RPT_STATUSES.indexOf(sf) > -1) document.getElementById("gthRptStatus").value = sf;
+      document.getElementById("gthRptCsvBtn").style.display = GTH_ADMIN_CTX.viewer ? "none" : "";
+      const dc = document.getElementById("gthAdminFilterDate").value;
+      if (dc !== "ALL") gthRptQuick(dc, true);
+      document.getElementById("gthRptOverlay").style.display = "block";
+      gthRptRender();
+    }
+    function gthRptClose() { document.getElementById("gthRptOverlay").style.display = "none"; }
+    function gthRptQuick(code, silent) {
+      const pad = function(n) { return (n < 10 ? "0" : "") + n; }, ymd = function(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+      const r = gthRangeFor(code);
+      document.getElementById("gthRptFrom").value = r ? ymd(r[0]) : "";
+      document.getElementById("gthRptTo").value = r ? ymd(r[1]) : "";
+      if (!silent) gthRptRender();
+    }
+    const GTH_RPT_CSS = ".rpt{font-family:Arial,'Noto Naskh Arabic','Segoe UI',sans-serif;color:#0f172a;font-size:10px;background:#fff}" +
+      ".rpt .hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0c4a6e;padding-bottom:6px;margin-bottom:6px}.rpt .hd img{width:54px;height:54px;object-fit:contain}" +
+      ".rpt .hd .tt{flex:1;text-align:center}.rpt .hd .tt b{display:block;font-size:15px;color:#0c4a6e}.rpt .hd .tt span{display:block;font-size:11px;color:#475569}.rpt .hd .tt .rt{font-size:13px;font-weight:700;color:#0f172a;margin-top:3px}" +
+      ".rpt .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:10px;color:#334155;margin-bottom:6px}.rpt .meta b{color:#0f172a}" +
+      ".rpt .sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rpt .sum div{border:1px solid #cbd5e1;border-radius:6px;padding:3px 9px;background:#f8fafc;font-size:10px}.rpt .sum b{font-size:12px;color:#0c4a6e}" +
+      ".rpt table{width:100%;border-collapse:collapse;table-layout:fixed}.rpt thead{display:table-header-group}.rpt tr{page-break-inside:avoid;break-inside:avoid}" +
+      ".rpt th{background:#0c4a6e;color:#fff;font-size:9.5px;text-align:left;padding:4px 5px;border:1px solid #0c4a6e}.rpt td{border:1px solid #cbd5e1;padding:3px 5px;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}" +
+      ".rpt tbody tr:nth-child(even) td{background:#f8fafc}.rpt .id{font-weight:700;color:#0c4a6e}.rpt .sm{color:#475569;font-size:9px}.rpt .st{font-weight:700}.rpt .p-Emergency{color:#b91c1c;font-weight:700}.rpt .p-Urgent{color:#b45309;font-weight:700}" +
+      ".rpt .none{text-align:center;padding:24px;color:#64748b}.rpt .ft{margin-top:8px;font-size:9px;color:#64748b;text-align:center}";
+    function gthRptBuild() {
+      const E = gthEsc, list = gthRptList(), mob = !GTH_ADMIN_CTX.viewer, r = gthRptFilterRange();
+      const tradeSel = gthRptInput("gthRptTrade"), stSel = gthRptInput("gthRptStatus");
+      const fd = function(d) { return d ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : ""; };
+      const counts = {};
+      list.forEach(function(it) { counts[it.status] = (counts[it.status] || 0) + 1; });
+      const period = (r.from || r.to) ? (r.from ? fd(r.from) : "-") + " to " + (r.to ? fd(r.to) : "-") : "All dates";
+      let h = "<div class='rpt'><div class='hd'><img src='" + E(typeof GTH_LOGO === "string" ? GTH_LOGO : "") + "' alt='' onerror=\"this.style.visibility='hidden'\" /><div class='tt'><b>Gujranwala Teaching Hospital, Gujranwala</b><span>Electrical Department - Complaint Management System</span><div class='rt'>COMPLAINT REPORT</div></div><img src='" + E(GTH_DEPT_LOGO) + "' alt='' /></div>" +
+        "<div class='meta'><span><b>Trade:</b> " + E(tradeSel === "ALL" ? "All trades" : roleLabel(tradeSel)) + "</span><span><b>Status:</b> " + E(stSel === "ALL" ? "All" : stSel) + "</span><span><b>Period:</b> " + E(period) + "</span><span><b>Printed on:</b> " + E(gthTodayStr() + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })) + "</span>" + (GTH_ADMIN_CTX.name ? "<span><b>By:</b> " + E(GTH_ADMIN_CTX.name) + "</span>" : "") + "</div>" +
+        "<div class='sum'><div>Total <b>" + list.length + "</b></div>" + GTH_RPT_STATUSES.filter(function(x) { return counts[x]; }).map(function(x) { return "<div>" + E(x) + " <b>" + counts[x] + "</b></div>"; }).join("") + "</div>";
+      if (!list.length) return h + "<div class='none'>No complaints found for these filters.</div></div>";
+      h += "<table><colgroup><col style='width:3%'><col style='width:11%'><col style='width:14%'><col style='width:25%'><col style='width:6%'><col style='width:10%'><col style='width:10%'><col style='width:21%'></colgroup>" +
+        "<thead><tr><th>#</th><th>Complaint No. / Date</th><th>Complainant / Ward</th><th>Complaint</th><th>Priority</th><th>Status</th><th>Assigned to</th><th>Material / Action / Remarks</th></tr></thead><tbody>";
+      list.forEach(function(it, i) {
+        const add = gthExtractAddDetails(it);
+        const act = [it.materials ? "<b>Material:</b> " + E(it.materials) : "", it.staffNotes ? "<b>Action:</b> " + E(it.staffNotes) : "", it.remarks ? "<b>Remarks:</b> " + E(it.remarks) : ""].filter(Boolean).join("<br>");
+        h += "<tr><td>" + (i + 1) + "</td>" +
+          "<td><span class='id'>" + E(it.trackingId) + "</span><br><span class='sm'>" + E(it.dateTime) + "</span></td>" +
+          "<td dir='auto'>" + E(it.name) + (mob && it.mobile ? "<br><span class='sm'>" + E(it.mobile) + "</span>" : "") + "<br><b>" + E(it.department) + "</b></td>" +
+          "<td dir='auto'><b>" + E(roleLabel(gthRoleForItem(it))) + "</b> - " + E(it.category) + "<br>" + E(it.issue) + (add ? "<br><span class='sm'>" + E(add) + "</span>" : "") + "</td>" +
+          "<td class='p-" + E(it.priority) + "'>" + E(it.priority) + "</td>" +
+          "<td><span class='st'>" + E(it.status) + "</span>" + (it.workDoneOn ? "<br><span class='sm'>Work done: " + E(it.workDoneOn) + "</span>" : "") + (it.completionDate ? "<br><span class='sm'>Closed: " + E(it.completionDate) + "</span>" : "") + "</td>" +
+          "<td dir='auto'>" + (it.assignedStaff ? E(it.assignedStaff) + (it.assignedRole ? "<br><span class='sm'>" + E(roleLabel(it.assignedRole)) + "</span>" : "") : "<span class='sm'>Not assigned</span>") + "</td>" +
+          "<td dir='auto'>" + (act || "<span class='sm'>-</span>") + "</td></tr>";
+      });
+      return h + "</tbody></table><div class='ft'>Gujranwala Teaching Hospital - Electrical Department - Complaint Report - " + list.length + " complaint(s)</div></div>";
+    }
+    function gthRptRender() {
+      const box = document.getElementById("gthRptPreview");
+      const land = gthRptInput("gthRptPaper") === "landscape";
+      const w = land ? 1123 : 794;   // A4 chaudai (96 dpi)
+      box.innerHTML = "<style>" + GTH_RPT_CSS + "</style><div style='width:" + w + "px; max-width:none; margin:0 auto; background:#fff; padding:14px; box-shadow:0 1px 6px rgba(15,23,42,.2);" + (window.innerWidth < w + 40 ? " zoom:" + ((window.innerWidth - 40) / w).toFixed(3) + ";" : "") + "'>" + gthRptBuild() + "</div>";
+      document.getElementById("gthRptCount").textContent = gthRptList().length + " " + t("aRptCount");
+    }
+    function gthRptCsv() { gthExportCsv(gthRptList()); }
+    function gthRptPrint() {
+      const land = gthRptInput("gthRptPaper") === "landscape";
+      const html = "<!doctype html><html><head><meta charset='utf-8'><title>Complaint Report</title><style>@page{size:A4 " + (land ? "landscape" : "portrait") + ";margin:8mm}html,body{margin:0;padding:0;background:#fff}" + GTH_RPT_CSS + "</style></head><body>" + gthRptBuild() + "</body></html>";
+      const iframe = document.createElement("iframe");
+      iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow.document;
+      doc.open(); doc.write(html); doc.close();
+      let printed = false;
+      function go() {
+        if (printed) return;
+        printed = true;
+        try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (e) {}
+        setTimeout(function() { if (iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 60000);
+      }
+      let pending = 0;
+      Array.prototype.forEach.call(doc.images, function(img) { if (!img.complete) { pending++; img.onload = img.onerror = function() { pending--; if (pending <= 0) go(); }; } });
+      if (pending === 0) setTimeout(go, 250);
+      setTimeout(go, 3000);
     }
 
     // View-only admin ka card: sirf dekhna (kaun si shikayat, kis halat mein, kisko assign hui). Koi button nahi.
@@ -3978,9 +4151,9 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f
       else if (GTH_AD.tab === "list") gthRenderComplaints();
     }
 
-    function gthExportCsv() {
+    function gthExportCsv(listOverride) {
       if (GTH_ADMIN_CTX.viewer) return;
-      const list = GTH_AD.tab === "list" ? gthAdFiltered() : GTH_ADMIN_ITEMS;
+      const list = Array.isArray(listOverride) ? listOverride : (GTH_AD.tab === "list" ? gthAdFiltered() : GTH_ADMIN_ITEMS);
       const head = ["Tracking ID", "Date & Time", "Complainant", "Mobile", "Department", "Category", "Issue", "Details", "Priority", "Status", "Assigned Staff", "Trade", "Work Done On", "Closed On", "Materials", "Staff Notes", "Admin Remarks", "Work Photo"];
       function q(v) { return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"'; }
       const rows = list.map(function(i) {
